@@ -798,7 +798,7 @@
   },
   {
    "hdr": "688",
-   "rax": "689",
+   "rax": "511",
    "svc": "21",
    "pid": "15",
    "freq": 5.0,
@@ -812,7 +812,8 @@
      "len": 16,
      "unit": "amps",
      "div": 100,
-     "add": -327
+     "add": -327,
+     "beta": true
     },
     {
      "id": "OPHEV_AC_HV_V",
@@ -821,13 +822,14 @@
      "bix": 24,
      "len": 16,
      "unit": "volts",
-     "div": 10
+     "div": 10,
+     "beta": true
     }
    ]
   },
   {
    "hdr": "688",
-   "rax": "689",
+   "rax": "511",
    "svc": "21",
    "pid": "25",
    "freq": 1.0,
@@ -839,7 +841,8 @@
      "group": "climate",
      "bix": 0,
      "len": 8,
-     "unit": "scalar"
+     "unit": "scalar",
+     "beta": true
     },
     {
      "id": "OPHEV_AC_HEATER_P",
@@ -848,7 +851,8 @@
      "bix": 8,
      "len": 8,
      "unit": "watts",
-     "mul": 40
+     "mul": 40,
+     "beta": true
     }
    ]
   },

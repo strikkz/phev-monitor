@@ -446,13 +446,19 @@ class CarSession(private val context: Context, val db: SignalDb) {
         logRaw = rawKeys
         val head = listOf("time", "t_s") +
             signalIds.map { id -> db.signalsById[id]?.let { "${it.name} [${it.unit}]" } ?: id } +
-            rawKeys.map { "raw $it" }
+            rawKeys.map { "raw $it" } + listOf("отметка")
         f.writeText(head.joinToString(";") + "\n")
         logStart = System.currentTimeMillis()
+        _logMark.value = ""
         _logging.value = f
     }
 
     private var logStart = 0L
+
+    /** What the driver is doing right now (tapped in the log screen); written into every row. */
+    private val _logMark = MutableStateFlow("")
+    val logMark: StateFlow<String> = _logMark.asStateFlow()
+    fun setLogMark(mark: String) { _logMark.value = mark }
 
     fun stopLog(): File? {
         val f = _logging.value
@@ -469,7 +475,7 @@ class CarSession(private val context: Context, val db: SignalDb) {
         val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(now))
         val cells = listOf(time, ((now - logStart) / 1000).toString()) +
             logSignals.map { id -> v[id]?.let { String.format(Locale.US, "%.3f", it.value) } ?: "" } +
-            logRaw.map { raw[it] ?: "" }
+            logRaw.map { raw[it] ?: "" } + listOf(_logMark.value)
         try { f.appendText(cells.joinToString(";") + "\n") } catch (_: Exception) {}
     }
 

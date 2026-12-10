@@ -84,13 +84,42 @@ fun AllParamsScreen(session: CarSession) {
     }
 }
 
-private class LogPreset(val signals: List<String>, val raw: List<String> = emptyList())
+private class LogPreset(
+    val signals: List<String>,
+    val raw: List<String> = emptyList(),
+    /** Buttons to mark what the driver is doing; the mark goes into every row. */
+    val marks: List<String> = emptyList(),
+    val howTo: String? = null,
+)
 
 private val LOG_PRESETS = linkedMapOf(
     "Проверка" to LogPreset(
         listOf("X_VSS", "X_ENG_RPM", "X_BMU_SOC", "X_BMU_SOC_DISP", "OPHEV_BMU_REM_CAP", "X_BMU_PACK_V", "X_BMU_I",
             "X_BMU_T_MAX", "X_BMU_T_MIN", "OPHEV_BMU_CELL_MAX_V", "OPHEV_BMU_CELL_MIN_V", "OPHEV_AC_AAT"),
         raw = listOf("761/2101")
+    ),
+    "Тест селектора" to LogPreset(
+        listOf("X_VSS"),
+        raw = listOf("7E2/2124", "7E2/2103"),
+        marks = listOf("P", "R", "N", "D", "B0", "B1", "B2", "B3", "B4", "B5"),
+        howTo = "На стоянке, нога на тормозе, машина в READY. Нажмите «Начать», затем по очереди: включите P и нажмите отметку «P», " +
+            "подождите 5 секунд; так же R, N, D. Потом в D лепестками выставьте B0…B5, каждый раз нажимая отметку и ждя 5 секунд. " +
+            "Остановите запись и пришлите файл."
+    ),
+    "Тест двигателя" to LogPreset(
+        listOf("X_VSS", "X_ENG_RPM", "X_ENG_LOAD", "OPHEV_MPI_CALCULATED_LOAD", "OPHEV_MPI_ABSOLUTE_LOAD", "X_BMU_I"),
+        raw = listOf("7E0/2103", "7E0/211A"),
+        marks = listOf("EV", "Двигатель заряжает", "Двигатель тянет", "Стоянка"),
+        howTo = "Поездка 5–10 минут, во время которой работает двигатель: кнопка CHARGE или SAVE либо сильный разгон. " +
+            "Нажимайте отметку, когда меняется режим."
+    ),
+    "Тест печки" to LogPreset(
+        listOf("X_VSS", "X_BMU_SOC", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_AC_INTERIOR_T", "OPHEV_AC_AAT",
+            "OPHEV_AC_HEATER_STEP", "OPHEV_AC_HEATER_P", "OPHEV_AC_HV_I", "OPHEV_AC_HV_V", "OPHEV_AC_DRIVER_T"),
+        raw = listOf("688/2115", "688/2125"),
+        marks = listOf("Печка выкл", "Печка вкл", "Печка макс"),
+        howTo = "Можно на стоянке в READY, двигатель не должен работать. По 1–2 минуты: печка выключена, включена, на максимуме. " +
+            "Нажимайте отметку при каждом переключении."
     ),
     "Батарея" to LogPreset(listOf("X_BMU_SOC", "X_BMU_SOC_DISP", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_BMU_CAP", "OPHEV_BMU_REM_CAP",
         "OPHEV_BMU_CELL_MAX_V", "OPHEV_BMU_CELL_MIN_V", "OPHEV_BMU_CELL_DIFF_V", "X_BMU_T_MAX", "X_BMU_T_MIN",
@@ -106,6 +135,7 @@ fun LogScreen(session: CarSession) {
     val ctx = LocalContext.current
     val file by session.logging.collectAsState()
     val linkState by session.state.collectAsState()
+    val mark by session.logMark.collectAsState()
     var preset by remember { mutableStateOf(LOG_PRESETS.keys.first()) }
     var refresh by remember { mutableIntStateOf(0) }
     val files = remember(file, refresh) { session.logFiles() }
@@ -149,11 +179,25 @@ fun LogScreen(session: CarSession) {
                     Button(onClick = { session.stopLog(); refresh++ }) { Text("Остановить") }
                 }
                 Spacer(Modifier.height(6.dp))
+                val chosen = LOG_PRESETS.getValue(preset)
                 Text(
-                    if (preset == "Проверка") "«Проверка» — для уточнения формул: начните запись на стоянке, проедьте 5–10 минут " +
+                    chosen.howTo ?: if (preset == "Проверка") "«Проверка» — для уточнения формул: начните запись на стоянке, проедьте 5–10 минут " +
                         "на электричестве (с разгонами и торможением), остановите запись и пришлите файл в чат."
                     else "Подключитесь к адаптеру перед началом записи.",
                     style = MaterialTheme.typography.bodySmall, color = Muted)
+                if (file != null && chosen.marks.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text("Отметка: что происходит сейчас", style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.height(4.dp))
+                    chosen.marks.chunked(4).forEach { row ->
+                        Row {
+                            row.forEach { m ->
+                                FilterChip(selected = mark == m, onClick = { session.setLogMark(m) }, label = { Text(m) },
+                                    modifier = Modifier.padding(end = 6.dp))
+                            }
+                        }
+                    }
+                }
             }
         }
         items(files) { f ->

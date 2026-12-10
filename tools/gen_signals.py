@@ -224,6 +224,7 @@ UNCONFIRMED = {
     "OPHEV_AC_RECIRCULATION_TIME", "OPHEV_AC_AAT", "OPHEV_FMOT_COOLANT_REQ", "OPHEV_MPI_TGT_IDLE_RPM",
     "OPHEV_ACC_TARGETS", "OPHEV_BMU_CELL_TGT_V", "OPHEV_BMU_RES_MAX", "OPHEV_BMU_RES_MIN",
     "OPHEV_BMU_RES_DIFF_MAX", "OPHEV_AC_PRES", "OPHEV_AC_MAX_PRES",
+    "OPHEV_AC_HV_I", "OPHEV_AC_HV_V", "OPHEV_AC_HEATER_STEP", "OPHEV_AC_HEATER_P",
 }
 
 # BMU 21 02 returns 12 slots per CMU (8 cells + 4 empty FF FE), 12 CMU positions; CMU 6 does not exist.
@@ -278,6 +279,9 @@ def main():
                     continue
             ((svc, pid),) = c["cmd"].items()
             sigs = []
+            if src == "obdb" and c["hdr"] == "688" and c["rax"] == "689":
+                # On a 2017 car 688 answers from 511 only; 689 gave no answer (diagnostics file, Dec 2026)
+                c = dict(c, rax="511")
             if c["hdr"] == "761" and svc == "21" and pid == "02":
                 out.append({"hdr": "761", "rax": "762", "svc": "21", "pid": "02", "freq": 2.0, "src": "obdb+fix",
                             "signals": bmu_cells()})
