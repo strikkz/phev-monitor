@@ -36,7 +36,7 @@
     },
     {
       "hdr": "7E0", "rax": "7E8", "cmd": {"01": "46"}, "freq": 10,
-      "signals": [{"id": "X_AAT", "name": "Ambient air temperature", "fmt": {"len": 8, "add": -40, "unit": "celsius"}}]
+      "signals": [{"id": "X_AAT", "name": "Ambient air temperature", "beta": true, "fmt": {"len": 8, "add": -40, "unit": "celsius"}}]
     },
     {
       "hdr": "7E0", "rax": "7E8", "cmd": {"01": "42"}, "freq": 5,

@@ -211,6 +211,19 @@ BLACKLIST = {
     "OPHEV_FMOT_IGBT3_T",       # 120 °C with all other inverter sensors at 7 °C
     "OPHEV_FMOT_COIL_W_T",      # raw 0 (-40 °C)
     "OPHEV_TP_SPARE", "OPHEV_TT_SPARE",  # no sensor in the spare wheel
+    # Gear selector bits read P=R=N=D=0 while the car stood in P, and "B" stayed 1 both parked and driving
+    "OPHEV_EV_SEL_P", "OPHEV_EV_SEL_R", "OPHEV_EV_SEL_N", "OPHEV_EV_SEL_D", "OPHEV_EV_SEL_B",
+    "OPHEV_MPI_ENGINE_LOAD",    # 0 % while calculated load (21 1A) and OBD load (01 04) both read 75.7 %
+    "OPHEV_BP",                 # boost pressure: the 2.0 MIVEC engine has no turbo, always 0
+}
+
+# Plausible but not confirmed by a second value or by the dashboard: shown with β.
+UNCONFIRMED = {
+    "OPHEV_AC_SYSTEM_WORK_TIME", "OPHEV_AC_COMPRESSOR_ON_OFF_COUNT", "OPHEV_AC_FAN_M1_WORK_TIME",
+    "OPHEV_AC_FAN_M2_WORK_TIME", "OPHEV_AC_CONDITIONER_WORK_TIME", "OPHEV_AC_COMPRESSOR_WORK_TIME",
+    "OPHEV_AC_RECIRCULATION_TIME", "OPHEV_AC_AAT", "OPHEV_FMOT_COOLANT_REQ", "OPHEV_MPI_TGT_IDLE_RPM",
+    "OPHEV_ACC_TARGETS", "OPHEV_BMU_CELL_TGT_V", "OPHEV_BMU_RES_MAX", "OPHEV_BMU_RES_MIN",
+    "OPHEV_BMU_RES_DIFF_MAX", "OPHEV_AC_PRES", "OPHEV_AC_MAX_PRES",
 }
 
 # BMU 21 02 returns 12 slots per CMU (8 cells + 4 empty FF FE), 12 CMU positions; CMU 6 does not exist.
@@ -319,8 +332,10 @@ def main():
                     sig["le"] = True
                 if fmt.get("signed"):
                     sig["signed"] = True
-                if s.get("beta"):
+                if s.get("beta") or sid in UNCONFIRMED:
                     sig["beta"] = True
+                if sid == "OPHEV_FMOT_COOLANT_REQ":
+                    sig["unit"] = "scalar"  # OBDb says litres; meaning unknown
                 sigs.append(sig)
             freq = max(float(c.get("freq", 1)), 1.0)
             out.append({

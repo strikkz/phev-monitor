@@ -447,7 +447,8 @@
      "len": 8,
      "unit": "unknown",
      "mul": 3.3,
-     "div": 255
+     "div": 255,
+     "beta": true
     },
     {
      "id": "OPHEV_AC_SOLAR_SNS",
@@ -486,7 +487,8 @@
      "len": 8,
      "unit": "celsius",
      "div": 2,
-     "add": -40
+     "add": -40,
+     "beta": true
     }
    ]
   },
@@ -691,7 +693,8 @@
      "bix": 0,
      "len": 24,
      "unit": "scalar",
-     "mul": 5
+     "mul": 5,
+     "beta": true
     },
     {
      "id": "OPHEV_AC_COMPRESSOR_ON_OFF_COUNT",
@@ -699,7 +702,8 @@
      "group": "climate",
      "bix": 24,
      "len": 24,
-     "unit": "scalar"
+     "unit": "scalar",
+     "beta": true
     },
     {
      "id": "OPHEV_AC_REAR_DEFOGGER_ON_OFF_COUNT",
@@ -727,7 +731,8 @@
      "len": 8,
      "unit": "unknown",
      "mul": 3.3,
-     "div": 255
+     "div": 255,
+     "beta": true
     },
     {
      "id": "OPHEV_AC_CONDITIONER_WORK_TIME",
@@ -736,7 +741,8 @@
      "bix": 104,
      "len": 24,
      "unit": "scalar",
-     "mul": 5
+     "mul": 5,
+     "beta": true
     },
     {
      "id": "OPHEV_AC_COMPRESSOR_WORK_TIME",
@@ -745,7 +751,8 @@
      "bix": 128,
      "len": 24,
      "unit": "scalar",
-     "mul": 5
+     "mul": 5,
+     "beta": true
     },
     {
      "id": "OPHEV_AC_RECIRCULATION_TIME",
@@ -754,7 +761,8 @@
      "bix": 176,
      "len": 16,
      "unit": "minutes",
-     "mul": 5
+     "mul": 5,
+     "beta": true
     }
    ]
   },
@@ -773,7 +781,8 @@
      "bix": 40,
      "len": 24,
      "unit": "scalar",
-     "mul": 5
+     "mul": 5,
+     "beta": true
     },
     {
      "id": "OPHEV_AC_FAN_M2_WORK_TIME",
@@ -782,7 +791,8 @@
      "bix": 64,
      "len": 24,
      "unit": "scalar",
-     "mul": 5
+     "mul": 5,
+     "beta": true
     }
    ]
   },
@@ -1016,7 +1026,8 @@
      "group": "other",
      "bix": 64,
      "len": 8,
-     "unit": "scalar"
+     "unit": "scalar",
+     "beta": true
     }
    ]
   },
@@ -1236,7 +1247,8 @@
      "group": "drive",
      "bix": 208,
      "len": 8,
-     "unit": "liters"
+     "unit": "scalar",
+     "beta": true
     },
     {
      "id": "OPHEV_FMOT_CPU_TIME",
@@ -1305,7 +1317,8 @@
      "bix": 200,
      "len": 8,
      "unit": "megaohms",
-     "div": 10
+     "div": 10,
+     "beta": true
     },
     {
      "id": "OPHEV_BMU_RES_MIN",
@@ -1314,7 +1327,8 @@
      "bix": 208,
      "len": 8,
      "unit": "megaohms",
-     "div": 10
+     "div": 10,
+     "beta": true
     },
     {
      "id": "OPHEV_BMU_CAP",
@@ -1368,7 +1382,8 @@
      "bix": 280,
      "len": 16,
      "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "beta": true
     },
     {
      "id": "OPHEV_BMU_OR_SUPPLY_V",
@@ -1404,7 +1419,8 @@
      "bix": 416,
      "len": 8,
      "unit": "megaohms",
-     "div": 10
+     "div": 10,
+     "beta": true
     },
     {
      "id": "X_BMU_SOC",
@@ -3446,7 +3462,8 @@
      "len": 8,
      "unit": "rpm",
      "mul": 2000,
-     "div": 255
+     "div": 255,
+     "beta": true
     }
    ]
   },
@@ -3475,15 +3492,6 @@
      "len": 8,
      "unit": "celsius",
      "add": -40
-    },
-    {
-     "id": "OPHEV_BP",
-     "name": "Давление наддува",
-     "group": "engine",
-     "bix": 16,
-     "len": 8,
-     "unit": "psi",
-     "mul": 0.19285
     }
    ]
   },
@@ -3512,16 +3520,6 @@
      "len": 8,
      "unit": "volts",
      "mul": 5,
-     "div": 255
-    },
-    {
-     "id": "OPHEV_MPI_ENGINE_LOAD",
-     "name": "Нагрузка ДВС (MPI)",
-     "group": "engine",
-     "bix": 32,
-     "len": 8,
-     "unit": "percent",
-     "mul": 100,
      "div": 255
     }
    ]
@@ -3963,48 +3961,7 @@
    "pid": "24",
    "freq": 1.0,
    "src": "obdb",
-   "signals": [
-    {
-     "id": "OPHEV_EV_SEL_P",
-     "name": "Селектор: P",
-     "group": "drive",
-     "bix": 24,
-     "len": 1,
-     "unit": "scalar"
-    },
-    {
-     "id": "OPHEV_EV_SEL_R",
-     "name": "Селектор: R",
-     "group": "drive",
-     "bix": 25,
-     "len": 1,
-     "unit": "scalar"
-    },
-    {
-     "id": "OPHEV_EV_SEL_N",
-     "name": "Селектор: N",
-     "group": "drive",
-     "bix": 26,
-     "len": 1,
-     "unit": "scalar"
-    },
-    {
-     "id": "OPHEV_EV_SEL_D",
-     "name": "Селектор: D",
-     "group": "drive",
-     "bix": 27,
-     "len": 1,
-     "unit": "scalar"
-    },
-    {
-     "id": "OPHEV_EV_SEL_B",
-     "name": "Уровень рекуперации",
-     "group": "drive",
-     "bix": 28,
-     "len": 4,
-     "unit": "scalar"
-    }
-   ]
+   "signals": []
   },
   {
    "hdr": "7E0",
@@ -4117,7 +4074,8 @@
      "bix": 0,
      "len": 8,
      "unit": "celsius",
-     "add": -40
+     "add": -40,
+     "beta": true
     }
    ]
   },

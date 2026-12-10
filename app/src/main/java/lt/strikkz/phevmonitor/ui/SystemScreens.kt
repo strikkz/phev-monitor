@@ -157,7 +157,21 @@ fun CodesScreen(session: CarSession) {
         }
         val list = codes
         if (list != null) {
-            if (list.isEmpty()) item { SectionCard { Text("Кодов неисправностей не найдено.", color = Accent) } }
+            val coverage = session.codeCoverage.value
+            if (list.isEmpty()) item {
+                SectionCard {
+                    val f = lt.strikkz.phevmonitor.data.Analysis.codes(list, coverage).first()
+                    Text(f.title, color = levelColor(f.level), fontWeight = FontWeight.SemiBold)
+                    Text(f.text, style = MaterialTheme.typography.bodySmall, color = Muted)
+                }
+            }
+            if (coverage != null) item {
+                SectionCard("Какие блоки ответили") {
+                    coverage.forEach { (ecu, st) ->
+                        ValueRow(ecu, st, color = if (st == "ответил") Accent else Muted)
+                    }
+                }
+            }
             items(list) { c ->
                 SectionCard {
                     Text(c.code, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)

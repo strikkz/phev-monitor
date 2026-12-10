@@ -89,14 +89,14 @@ private class LogPreset(val signals: List<String>, val raw: List<String> = empty
 private val LOG_PRESETS = linkedMapOf(
     "Проверка" to LogPreset(
         listOf("X_VSS", "X_ENG_RPM", "X_BMU_SOC", "X_BMU_SOC_DISP", "OPHEV_BMU_REM_CAP", "X_BMU_PACK_V", "X_BMU_I",
-            "X_BMU_T_MAX", "X_BMU_T_MIN", "OPHEV_BMU_CELL_MAX_V", "OPHEV_BMU_CELL_MIN_V", "OPHEV_AC_AAT", "OPHEV_EV_SEL_B"),
+            "X_BMU_T_MAX", "X_BMU_T_MIN", "OPHEV_BMU_CELL_MAX_V", "OPHEV_BMU_CELL_MIN_V", "OPHEV_AC_AAT"),
         raw = listOf("761/2101")
     ),
     "Батарея" to LogPreset(listOf("X_BMU_SOC", "X_BMU_SOC_DISP", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_BMU_CAP", "OPHEV_BMU_REM_CAP",
         "OPHEV_BMU_CELL_MAX_V", "OPHEV_BMU_CELL_MIN_V", "OPHEV_BMU_CELL_DIFF_V", "X_BMU_T_MAX", "X_BMU_T_MIN",
         "OPHEV_BMU_MAX_IN_P", "OPHEV_BMU_MAX_OUT_P")),
     "Привод" to LogPreset(listOf("X_VSS", "X_ENG_RPM", "X_BMU_SOC", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_FMOT_COIL_MAX_T",
-        "OPHEV_FMOT_IGBT_MAX_T", "OPHEV_FMOT_COOLANT_T", "OPHEV_RMOT_COOLANT_T", "X_ENG_ECT", "OPHEV_EV_SEL_B")),
+        "OPHEV_FMOT_IGBT_MAX_T", "OPHEV_FMOT_COOLANT_T", "OPHEV_RMOT_COOLANT_T", "X_ENG_ECT")),
     "Климат" to LogPreset(listOf("X_BMU_SOC", "OPHEV_AC_INTERIOR_T", "OPHEV_AC_AAT", "OPHEV_AC_HEATER_STEP",
         "OPHEV_AC_HEATER_P", "OPHEV_AC_HV_I", "OPHEV_AC_HV_V", "X_ENG_ECT", "X_ENG_RPM")),
 )

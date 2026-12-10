@@ -65,6 +65,12 @@ class CarSession(private val context: Context, val db: SignalDb) {
     private val _lastCheck = MutableStateFlow<Long?>(null)
     val lastCheck: StateFlow<Long?> = _lastCheck.asStateFlow()
 
+    private fun describe(r: Elm327.Reply?): String = when (r) {
+        is Elm327.Reply.Data -> r.messages.values.first().joinToString(" ") { "%02X".format(it) }
+        is Elm327.Reply.Error -> "ошибка: " + r.text
+        else -> "нет ответа"
+    }
+
     /** Battery voltage measured by the adapter, in volts. */
     fun adapterVolts(): Double? =
         (_state.value as? LinkState.Connected)?.voltage?.filter { it.isDigit() || it == '.' }?.toDoubleOrNull()
@@ -75,6 +81,7 @@ class CarSession(private val context: Context, val db: SignalDb) {
             nominalAh = nominalAh,
             adapterVolts = adapterVolts(),
             codes = _codes.value,
+            codeCoverage = _codeCoverage.value,
             history = history.load(),
         )
     )
@@ -167,6 +174,8 @@ class CarSession(private val context: Context, val db: SignalDb) {
         sb.appendLine().appendLine("== КОДЫ НЕИСПРАВНОСТЕЙ ==")
         val codes = _codes.value
         if (codes.isNullOrEmpty()) sb.appendLine("нет") else codes.forEach { sb.appendLine("${it.code}\t${it.ecu}\t${it.status}\t${it.description ?: ""}") }
+        _codeCoverage.value?.forEach { (ecu, st) -> sb.appendLine("  $ecu: $st") }
+        raw.filterKeys { it.endsWith("/03") || it.endsWith("/07") || it.endsWith("/1802FF00") }.forEach { (k, v) -> sb.appendLine("  $k: $v") }
 
         sb.appendLine().appendLine("== СКАН БЛОКА БАТАРЕИ 761/762 (21 01…21 FF) ==")
         if (scan.isEmpty()) sb.appendLine("нет ответов") else scan.forEach { sb.appendLine("${it.request}: ${it.hex}") }
@@ -333,12 +342,28 @@ class CarSession(private val context: Context, val db: SignalDb) {
 
     // ---------------- Trouble codes (read only) ----------------
 
+    /** For each ECU asked for codes: did it really answer? Name -> "ответил" / "не поддерживает" / "нет ответа". */
+    private val _codeCoverage = MutableStateFlow<Map<String, String>?>(null)
+    val codeCoverage: StateFlow<Map<String, String>?> = _codeCoverage.asStateFlow()
+
     suspend fun readTroubleCodes(progress: (String) -> Unit): List<TroubleCode> = exclusive { e ->
         val out = ArrayList<TroubleCode>()
+        val coverage = LinkedHashMap<String, String>()
+        fun note(name: String, status: String) {
+            // keep the best result per ECU: "ответил" wins over the others
+            if (coverage[name] != "ответил") coverage[name] = status
+        }
+        fun statusOf(r: Elm327.Reply?, positive: Int): String = when {
+            r is Elm327.Reply.Data && r.messages.values.any { it.firstOrNull() == positive } -> "ответил"
+            r is Elm327.Reply.Data -> "не поддерживает этот запрос"
+            else -> "нет ответа"
+        }
         for ((hdr, rax) in listOf("7E0" to "7E8", "7E2" to "7EA")) {
             for ((mode, label) in listOf("03" to "сохранённая", "07" to "ожидающая")) {
                 progress(db.ecuName(hdr) + ": OBD режим " + mode)
                 val r = try { e.request(hdr, rax, mode, 3000) } catch (_: IllegalArgumentException) { null }
+                note(db.ecuName(hdr), statusOf(r, mode.toInt(16) + 0x40))
+                raw["$hdr/$mode"] = describe(r)
                 if (r is Elm327.Reply.Data) {
                     for (payload in r.messages.values) {
                         if (payload.firstOrNull() != mode.toInt(16) + 0x40) continue
@@ -352,6 +377,8 @@ class CarSession(private val context: Context, val db: SignalDb) {
         for (ecu in db.ecus.filter { it.hdr != "7E0" }.distinctBy { it.hdr }) {
             progress(ecu.name)
             val r = try { e.request(ecu.hdr, ecu.rax, "1802FF00", 2500) } catch (_: IllegalArgumentException) { null }
+            note(ecu.name, statusOf(r, 0x58))
+            raw["${ecu.hdr}/1802FF00"] = describe(r)
             if (r is Elm327.Reply.Data) {
                 val payload = r.messages.values.first()
                 Dtc.parseKwp(payload).forEach { (code, status) ->
@@ -359,6 +386,7 @@ class CarSession(private val context: Context, val db: SignalDb) {
                 }
             }
         }
+        _codeCoverage.value = coverage
         out.distinctBy { it.code + it.ecu }.also { _codes.value = it }
     }
 

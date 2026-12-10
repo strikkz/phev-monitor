@@ -108,6 +108,17 @@ class AnalysisTest {
     }
 
     @Test
+    fun codesOnlyClaimWhatWasChecked() {
+        val all = Analysis.codes(emptyList(), mapOf("BMU" to "ответил", "ABS" to "ответил"))[0]
+        assertEquals(Level.OK, all.level)
+        val part = Analysis.codes(emptyList(), mapOf("BMU" to "ответил", "AWC" to "нет ответа"))[0]
+        assertEquals(Level.INFO, part.level)
+        assertTrue(part.text.contains("AWC"))
+        val none = Analysis.codes(emptyList(), mapOf("BMU" to "нет ответа"))[0]
+        assertEquals("Коды прочитать не удалось", none.title)
+    }
+
+    @Test
     fun noBatteryData() {
         val r = Analysis.run(AnalysisInput(emptyMap(), 40.0, null, null, emptyList()))
         assertTrue(r.findings.any { it.title == "Нет данных батареи" })

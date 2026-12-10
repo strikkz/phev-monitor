@@ -21,6 +21,8 @@ data class AnalysisInput(
     /** Null if codes were not read in this check. */
     val codes: List<TroubleCode>?,
     val history: List<Snapshot>,
+    /** ECU name -> "ответил" / other status, from the same code read. */
+    val codeCoverage: Map<String, String>? = null,
     val now: Long = System.currentTimeMillis(),
 )
 
@@ -45,7 +47,7 @@ object Analysis {
         resistance(v)?.let { f += it }
         f += temperature(v)
         lowVoltage(v, input.adapterVolts)?.let { f += it }
-        f += codes(input.codes)
+        f += codes(input.codes, input.codeCoverage)
         f += historyTrends(input.history, input.now)
         usage(v)?.let { f += it }
 
@@ -213,7 +215,7 @@ object Analysis {
             head +
                 "Высокое сопротивление — признак старения: ячейка сильнее греется и сильнее «проседает» под нагрузкой. " +
                 "Сравнивайте проверки при похожей температуре.",
-            "BMU: макс./мин. внутреннее сопротивление ячеек")
+            "BMU: макс./мин. внутреннее сопротивление ячеек (β: единицы не подтверждены; по просадке напряжения в поездке выходит ≈2,5 мОм на ячейку — тот же порядок)")
     }
 
     fun temperature(v: Map<String, Double>): List<Finding> {
@@ -261,17 +263,29 @@ object Analysis {
 
     private val seriousPrefixes = listOf("P0A80", "P0AA6", "P0AA8", "P0AA9", "P1A3")
 
-    fun codes(codes: List<TroubleCode>?): List<Finding> {
+    fun codes(codes: List<TroubleCode>?, coverage: Map<String, String>? = null): List<Finding> {
         if (codes == null) return listOf(Finding(AREA_CODES, Level.INFO, "Коды не читались",
             "Нажмите «Полная проверка», чтобы прочитать коды из всех блоков.", "—"))
-        if (codes.isEmpty()) return listOf(Finding(AREA_CODES, Level.OK, "Кодов неисправностей нет",
-            "Ни один блок не сообщил о сохранённых ошибках.", "Чтение кодов из всех известных блоков"))
+        val answered = coverage?.filterValues { it == "ответил" }?.keys.orEmpty()
+        val silent = coverage?.filterValues { it != "ответил" }?.keys.orEmpty()
+        val basis = if (coverage == null) "Чтение кодов из всех известных блоков"
+        else "Ответили на запрос кодов: ${answered.size} из ${coverage.size} блоков"
+        if (codes.isEmpty() && coverage != null && answered.isEmpty()) return listOf(Finding(AREA_CODES, Level.INFO,
+            "Коды прочитать не удалось", "Ни один блок не ответил на запрос кодов неисправностей. " +
+                "Это не значит, что ошибок нет: проверьте их сканером сервиса.", basis))
+        if (codes.isEmpty()) {
+            var text = if (coverage == null) "Ни один блок не сообщил о сохранённых ошибках."
+            else "Ни один из ${answered.size} ответивших блоков не сообщил об ошибках."
+            if (silent.isNotEmpty()) text += " Не удалось проверить: ${silent.joinToString(", ")} — для них отсутствие кодов не гарантировано."
+            return listOf(Finding(AREA_CODES, if (silent.isEmpty()) Level.OK else Level.INFO,
+                if (silent.isEmpty()) "Кодов неисправностей нет" else "В проверенных блоках кодов нет", text, basis))
+        }
         val serious = codes.filter { c -> seriousPrefixes.any { c.code.startsWith(it) } }
         val level = if (serious.isNotEmpty()) Level.BAD else Level.WARN
         val list = codes.joinToString("\n") { c -> "• ${c.code} — ${c.description ?: "без описания"} (${c.ecu})" }
         val text = (if (serious.isNotEmpty()) "Есть коды, связанные с высоковольтной батареей или изоляцией — их стоит показать сервису.\n"
         else "Коды могли остаться после давнего события. Если они появляются снова после стирания на сервисе — ищите причину.\n") + list
-        return listOf(Finding(AREA_CODES, level, "Найдено кодов: ${codes.size}", text, "Чтение кодов из всех известных блоков"))
+        return listOf(Finding(AREA_CODES, level, "Найдено кодов: ${codes.size}", text, basis))
     }
 
     // ---------- History ----------
