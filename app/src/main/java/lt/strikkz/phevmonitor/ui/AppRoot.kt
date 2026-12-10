@@ -92,7 +92,19 @@ fun AppRoot(session: CarSession, prefs: Prefs, onKeepScreenOn: (Boolean) -> Unit
                     NavigationBarItem(
                         selected = page == Page.None && tab == t,
                         onClick = { tab = t; page = Page.None },
-                        icon = { Icon(painterResource(t.icon), contentDescription = t.title) },
+                        icon = {
+                            Box {
+                                Icon(painterResource(t.icon), contentDescription = t.title)
+                                if (t == MainTab.More && lt.strikkz.phevmonitor.Updater.available != null) {
+                                    Box(
+                                        Modifier
+                                            .align(Alignment.TopEnd)
+                                            .size(8.dp)
+                                            .background(Warn, CircleShape)
+                                    )
+                                }
+                            }
+                        },
                         label = { Text(t.title) }
                     )
                 }

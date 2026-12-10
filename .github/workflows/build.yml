@@ -44,4 +44,5 @@ jobs:
           tag_name: v0.1.${{ github.run_number }}
           name: PHEV Monitor 0.1.${{ github.run_number }}
           files: PHEV-Monitor-*.apk
+          body_path: release_notes.md
           make_latest: true

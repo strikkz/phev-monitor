@@ -55,7 +55,7 @@ fun MoreScreen(open: (Page) -> Unit) {
         Page.Log to "Запись выбранных параметров в CSV",
         Page.Explorer to "Опрос блока по всем адресам чтения — для поиска новых данных",
         Page.Console to "Ручные запросы (только чтение) и журнал обмена",
-        Page.Settings to "Номинальная ёмкость, экран",
+        Page.Settings to (if (lt.strikkz.phevmonitor.Updater.available != null) "Доступна новая версия!" else "Обновление приложения, номинальная ёмкость, экран"),
         Page.About to "Источники данных и безопасность",
     )
     LazyColumn(Modifier.fillMaxSize()) {
@@ -270,6 +270,7 @@ fun SettingsScreen(prefs: Prefs, onKeepScreenOn: (Boolean) -> Unit) {
     var nominal by remember { mutableStateOf(prefs.nominalAh) }
     var keepOn by remember { mutableStateOf(prefs.keepScreenOn) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        UpdateCard()
         SectionCard("Номинальная ёмкость для SoH") {
             Row {
                 listOf(40f to "40 А·ч", 38f to "38 А·ч", 46f to "46 А·ч").forEach { (ah, label) ->
@@ -383,5 +384,48 @@ fun DiagnosticsScreen(session: CarSession, prefs: Prefs) {
         }
         Hint("Откроется окно «Поделиться»: сохраните файл или отправьте его себе, а потом прикрепите в чат с Claude. " +
             "В файле нет VIN и личных данных — только показания машины, пробег и модель телефона.")
+    }
+}
+
+@Composable
+fun UpdateCard() {
+    val ctx = LocalContext.current
+    val u = lt.strikkz.phevmonitor.Updater
+    androidx.compose.runtime.LaunchedEffect(Unit) { u.check(ctx) }
+    SectionCard("Обновление приложения") {
+        Text("Установлена версия ${u.installedName(ctx)}", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
+        val update = u.available
+        val p = u.progress
+        when {
+            p != null -> {
+                Text("Скачиваю…")
+                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
+            }
+            update != null -> {
+                Text("Доступна версия ${update.name}", color = Accent)
+                update.changes.forEach { c ->
+                    Spacer(Modifier.height(6.dp))
+                    Text(c.name, style = MaterialTheme.typography.labelLarge, color = Muted)
+                    Text(c.notes, style = MaterialTheme.typography.bodySmall)
+                }
+                Spacer(Modifier.height(10.dp))
+                Button(onClick = { u.downloadAndInstall(ctx) }) { Text("Обновить") }
+                if (u.needsPermission) {
+                    Text(
+                        "Разрешите PHEV Monitor устанавливать приложения (откроется окно Android), затем вернитесь и нажмите «Обновить» ещё раз.",
+                        style = MaterialTheme.typography.bodySmall, color = Muted
+                    )
+                }
+            }
+            u.checking -> Text("Проверяю…", color = Muted)
+            u.checked -> Text("У вас последняя версия.", color = Muted)
+        }
+        if (u.failed) Text("Не удалось связаться с GitHub. Проверьте интернет.", color = Bad, style = MaterialTheme.typography.bodySmall)
+        if (update == null && p == null) {
+            Spacer(Modifier.height(6.dp))
+            OutlinedButton(enabled = !u.checking, onClick = { u.check(ctx) }) { Text("Проверить обновления") }
+        }
     }
 }

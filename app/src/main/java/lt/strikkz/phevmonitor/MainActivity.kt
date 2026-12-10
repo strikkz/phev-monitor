@@ -19,6 +19,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         keepScreenOn(app.prefs.keepScreenOn)
+        Updater.check(this, force = false) // a new version shows up in Settings and as a dot on "Ещё"
     }
 
     private fun keepScreenOn(on: Boolean) {
