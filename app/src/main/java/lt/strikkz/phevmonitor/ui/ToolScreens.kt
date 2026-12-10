@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -83,23 +84,34 @@ fun AllParamsScreen(session: CarSession) {
     }
 }
 
+private class LogPreset(val signals: List<String>, val raw: List<String> = emptyList())
+
 private val LOG_PRESETS = linkedMapOf(
-    "Батарея" to listOf("X_BMU_SOC", "X_BMU_SOC_DISP", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_BMU_CAP", "OPHEV_BMU_REM_CAP",
+    "Проверка" to LogPreset(
+        listOf("X_VSS", "X_ENG_RPM", "X_BMU_SOC", "X_BMU_SOC_DISP", "OPHEV_BMU_REM_CAP", "X_BMU_PACK_V", "X_BMU_I",
+            "X_BMU_T_MAX", "X_BMU_T_MIN", "OPHEV_BMU_CELL_MAX_V", "OPHEV_BMU_CELL_MIN_V", "OPHEV_AC_AAT", "OPHEV_EV_SEL_B"),
+        raw = listOf("761/2101")
+    ),
+    "Батарея" to LogPreset(listOf("X_BMU_SOC", "X_BMU_SOC_DISP", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_BMU_CAP", "OPHEV_BMU_REM_CAP",
         "OPHEV_BMU_CELL_MAX_V", "OPHEV_BMU_CELL_MIN_V", "OPHEV_BMU_CELL_DIFF_V", "X_BMU_T_MAX", "X_BMU_T_MIN",
-        "OPHEV_BMU_FAN_DUTY", "OPHEV_BMU_MAX_IN_P", "OPHEV_BMU_MAX_OUT_P"),
-    "Привод" to listOf("X_VSS", "X_ENG_RPM", "X_BMU_SOC", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_FMOT_COIL_MAX_T",
-        "OPHEV_FMOT_IGBT_MAX_T", "OPHEV_FMOT_COOLANT_T", "OPHEV_RMOT_COOLANT_T", "X_ENG_ECT", "OPHEV_EV_SEL_B"),
-    "Климат зимой" to listOf("X_BMU_SOC", "OPHEV_AC_INTERIOR_T", "OPHEV_AC_AAT", "OPHEV_AC_HEATER_STEP",
-        "OPHEV_AC_HEATER_P", "OPHEV_AC_HV_I", "OPHEV_AC_HV_V", "X_ENG_ECT", "X_ENG_RPM"),
+        "OPHEV_BMU_MAX_IN_P", "OPHEV_BMU_MAX_OUT_P")),
+    "Привод" to LogPreset(listOf("X_VSS", "X_ENG_RPM", "X_BMU_SOC", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_FMOT_COIL_MAX_T",
+        "OPHEV_FMOT_IGBT_MAX_T", "OPHEV_FMOT_COOLANT_T", "OPHEV_RMOT_COOLANT_T", "X_ENG_ECT", "OPHEV_EV_SEL_B")),
+    "Климат" to LogPreset(listOf("X_BMU_SOC", "OPHEV_AC_INTERIOR_T", "OPHEV_AC_AAT", "OPHEV_AC_HEATER_STEP",
+        "OPHEV_AC_HEATER_P", "OPHEV_AC_HV_I", "OPHEV_AC_HV_V", "X_ENG_ECT", "X_ENG_RPM")),
 )
 
 @Composable
 fun LogScreen(session: CarSession) {
     val ctx = LocalContext.current
     val file by session.logging.collectAsState()
+    val linkState by session.state.collectAsState()
     var preset by remember { mutableStateOf(LOG_PRESETS.keys.first()) }
     var refresh by remember { mutableIntStateOf(0) }
     val files = remember(file, refresh) { session.logFiles() }
+    val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { }
 
     fun share(f: File) {
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
@@ -114,9 +126,10 @@ fun LogScreen(session: CarSession) {
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             SectionCard("Новая запись") {
-                Text("Значения пишутся раз в секунду в файл CSV (открывается в Excel).")
+                Text("Значения пишутся раз в секунду в файл CSV (открывается в Excel). " +
+                    "Во время записи экран можно выключить и убрать телефон — запись продолжится.")
                 Spacer(Modifier.height(8.dp))
-                Row {
+                Row(Modifier.horizontalScroll(rememberScrollState())) {
                     LOG_PRESETS.keys.forEach { k ->
                         FilterChip(selected = preset == k, onClick = { preset = k }, label = { Text(k) },
                             enabled = file == null, modifier = Modifier.padding(end = 6.dp))
@@ -124,14 +137,22 @@ fun LogScreen(session: CarSession) {
                 }
                 Spacer(Modifier.height(8.dp))
                 if (file == null) {
-                    Button(onClick = { session.startLog(LOG_PRESETS.getValue(preset)) }) { Text("Начать запись") }
+                    Button(enabled = linkState is lt.strikkz.phevmonitor.data.LinkState.Connected, onClick = {
+                        if (android.os.Build.VERSION.SDK_INT >= 33) notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        val p = LOG_PRESETS.getValue(preset)
+                        session.startLog(p.signals, p.raw)
+                        lt.strikkz.phevmonitor.LogService.start(ctx)
+                    }) { Text("Начать запись") }
                 } else {
                     Text("Идёт запись: ${file?.name}", color = Accent)
                     Spacer(Modifier.height(6.dp))
                     Button(onClick = { session.stopLog(); refresh++ }) { Text("Остановить") }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("Держите экран включённым: в этой версии запись идёт, пока приложение открыто.",
+                Text(
+                    if (preset == "Проверка") "«Проверка» — для уточнения формул: начните запись на стоянке, проедьте 5–10 минут " +
+                        "на электричестве (с разгонами и торможением), остановите запись и пришлите файл в чат."
+                    else "Подключитесь к адаптеру перед началом записи.",
                     style = MaterialTheme.typography.bodySmall, color = Muted)
             }
         }

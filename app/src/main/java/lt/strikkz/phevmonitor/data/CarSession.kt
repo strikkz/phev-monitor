@@ -259,7 +259,7 @@ class CarSession(private val context: Context, val db: SignalDb) {
         while (currentCoroutineContext().isActive) {
             if (busy) { delay(200); continue }
             val now = System.currentTimeMillis()
-            val due = db.commandsForGroups(activeGroups + logGroups()).filter { c ->
+            val due = (db.commandsForGroups(activeGroups) + logCommands()).distinctBy { it.key }.filter { c ->
                 val retry = silent[c.key]
                 (retry == null || retry <= now) && now - (lastPolled[c.key] ?: 0L) >= (c.freqSeconds * 1000).toLong()
             }.sortedBy { it.hdr }
@@ -395,19 +395,36 @@ class CarSession(private val context: Context, val db: SignalDb) {
     // ---------------- CSV log ----------------
 
     private var logSignals: List<String> = emptyList()
+    private var logRaw: List<String> = emptyList()
     private var lastLogRow = 0L
 
-    private fun logGroups(): Set<String> =
-        if (_logging.value == null) emptySet() else logSignals.mapNotNull { db.signalsById[it]?.group }.toSet()
+    /** Only the requests the logged values need, so a row is written about once a second. */
+    private fun logCommands(): List<Command> {
+        if (_logging.value == null) return emptyList()
+        val bySignal = logSignals.mapNotNull { db.commandBySignal[it] }
+        val byRaw = db.commands.filter { it.key in logRaw }
+        return (bySignal + byRaw).distinctBy { it.key }
+    }
 
-    fun startLog(signalIds: List<String>) {
+    /**
+     * Starts a CSV log of [signalIds] (one row per second) plus the raw hex answers of the
+     * requests in [rawKeys] (e.g. "761/2101"), useful to check formulas later.
+     */
+    fun startLog(signalIds: List<String>, rawKeys: List<String> = emptyList()) {
         val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "logs").apply { mkdirs() }
         val name = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date())
         val f = File(dir, "phev_$name.csv")
         logSignals = signalIds
-        f.writeText("time;" + signalIds.joinToString(";") { id -> db.signalsById[id]?.name ?: id } + "\n")
+        logRaw = rawKeys
+        val head = listOf("time", "t_s") +
+            signalIds.map { id -> db.signalsById[id]?.let { "${it.name} [${it.unit}]" } ?: id } +
+            rawKeys.map { "raw $it" }
+        f.writeText(head.joinToString(";") + "\n")
+        logStart = System.currentTimeMillis()
         _logging.value = f
     }
+
+    private var logStart = 0L
 
     fun stopLog(): File? {
         val f = _logging.value
@@ -422,10 +439,10 @@ class CarSession(private val context: Context, val db: SignalDb) {
         lastLogRow = now
         val v = _values.value
         val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(now))
-        val row = time + ";" + logSignals.joinToString(";") { id ->
-            v[id]?.let { String.format(Locale.US, "%.3f", it.value) } ?: ""
-        }
-        try { f.appendText(row + "\n") } catch (_: Exception) {}
+        val cells = listOf(time, ((now - logStart) / 1000).toString()) +
+            logSignals.map { id -> v[id]?.let { String.format(Locale.US, "%.3f", it.value) } ?: "" } +
+            logRaw.map { raw[it] ?: "" }
+        try { f.appendText(cells.joinToString(";") + "\n") } catch (_: Exception) {}
     }
 
     fun logFiles(): List<File> =
