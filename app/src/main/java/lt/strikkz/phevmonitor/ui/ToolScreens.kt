@@ -50,6 +50,7 @@ fun MoreScreen(open: (Page) -> Unit) {
     val entries = listOf(
         Page.Connect to "Адаптер OBD2: Bluetooth, BLE или Wi‑Fi",
         Page.Codes to "Чтение кодов неисправностей из всех блоков",
+        Page.Diagnostics to "Одна кнопка: собрать данные в файл и отправить разработчику",
         Page.AllParams to "Все ~300 параметров по группам",
         Page.Log to "Запись выбранных параметров в CSV",
         Page.Explorer to "Опрос блока по всем адресам чтения — для поиска новых данных",
@@ -311,5 +312,76 @@ fun AboutScreen() {
                     "• ScanGauge X-Gauge: адреса и позиции байтов для BMU."
             )
         }
+    }
+}
+
+@Composable
+fun DiagnosticsScreen(session: CarSession, prefs: Prefs) {
+    PollGroups(session)
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val state by session.state.collectAsState()
+    var running by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf("") }
+    var result by remember { mutableStateOf<File?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val connected = state is lt.strikkz.phevmonitor.data.LinkState.Connected
+
+    fun share(f: File) {
+        val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        ctx.startActivity(Intent.createChooser(send, f.name))
+    }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        SectionCard("Что произойдёт") {
+            Text(
+                "Приложение само соберёт всё, что нужно для проверки и улучшения расшифровки:\n" +
+                    "• все известные параметры — и расшифрованные значения, и «сырые» ответы блоков;\n" +
+                    "• коды неисправностей всех блоков;\n" +
+                    "• ответы блока батареи на все адреса чтения (21 01…21 FF);\n" +
+                    "• заключение, историю проверок и журнал обмена с адаптером.\n\n" +
+                    "Только чтение, как и везде в приложении. Занимает 3–6 минут."
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Перед началом: зажигание ON или READY, заряд батареи лучше выше 30 %. Не выключайте машину и не закрывайте приложение до конца.",
+                style = MaterialTheme.typography.bodySmall, color = Muted
+            )
+        }
+        SectionCard {
+            Button(enabled = connected && !running, onClick = {
+                running = true; error = null; result = null
+                scope.launch {
+                    try {
+                        val f = session.collectDiagnostics(prefs.nominalAh.toDouble()) { progress = it }
+                        result = f
+                        share(f)
+                    } catch (e: Exception) {
+                        error = e.message ?: e.javaClass.simpleName
+                    }
+                    running = false
+                }
+            }) { Text(if (running) "Собираю…" else "Собрать данные") }
+            if (!connected) Text("Сначала подключитесь к адаптеру.", style = MaterialTheme.typography.bodySmall, color = Muted)
+            if (running) {
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text(progress, style = MaterialTheme.typography.bodySmall, color = Muted)
+            }
+            error?.let { Text(it, color = Bad) }
+            result?.let { f ->
+                Spacer(Modifier.height(8.dp))
+                Text("Готово: ${f.name}", color = Accent)
+                Spacer(Modifier.height(6.dp))
+                OutlinedButton(onClick = { share(f) }) { Text("Отправить ещё раз") }
+            }
+        }
+        Hint("Откроется окно «Поделиться»: сохраните файл или отправьте его себе, а потом прикрепите в чат с Claude. " +
+            "В файле нет VIN и личных данных — только показания машины, пробег и модель телефона.")
     }
 }

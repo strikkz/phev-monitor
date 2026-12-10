@@ -48,7 +48,7 @@ enum class MainTab(val title: String, val icon: Int) {
 
 /** Screens reachable from "Ещё" and the connection chip. */
 enum class Page(val title: String) {
-    None(""), Connect("Подключение"), Codes("Коды ошибок"), AllParams("Все параметры"), Log("Запись поездки"),
+    None(""), Connect("Подключение"), Codes("Коды ошибок"), Diagnostics("Данные для улучшения"), AllParams("Все параметры"), Log("Запись поездки"),
     Explorer("Исследование блоков"), Console("Консоль"), Settings("Настройки"), About("О приложении"),
 }
 
@@ -107,6 +107,7 @@ fun AppRoot(session: CarSession, prefs: Prefs, onKeepScreenOn: (Boolean) -> Unit
             when (page) {
                 Page.Connect -> ConnectScreen(session, prefs, onConnected = { page = Page.None })
                 Page.Codes -> CodesScreen(session)
+                Page.Diagnostics -> DiagnosticsScreen(session, prefs)
                 Page.AllParams -> AllParamsScreen(session)
                 Page.Log -> LogScreen(session)
                 Page.Explorer -> ExplorerScreen(session)

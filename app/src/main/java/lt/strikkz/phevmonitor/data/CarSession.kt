@@ -84,26 +84,104 @@ class CarSession(private val context: Context, val db: SignalDb) {
      */
     suspend fun fullCheck(progress: (String) -> Unit) {
         if (elm == null) throw IllegalStateException("Сначала подключитесь к адаптеру")
-        val groups = setOf("battery", "cells", "charging", "body")
+        pollGroupsOnce(setOf("battery", "cells", "charging", "body"), 60_000) { done, total ->
+            progress("Чтение данных: $done из $total запросов")
+        }
+        progress("Чтение кодов неисправностей…")
+        _codes.value = readTroubleCodes { progress("Коды: $it") }
+        saveSnapshot()
+        _lastCheck.value = System.currentTimeMillis()
+    }
+
+    /** Lets the poll loop query every command of [groups] at least once (or until [timeoutMs]). */
+    private suspend fun pollGroupsOnce(groups: Set<String>, timeoutMs: Long, progress: (Int, Int) -> Unit) {
         val previous = activeGroups
         activeGroups = groups
         try {
             val keys = db.commandsForGroups(groups).map { it.key }.toSet()
             val start = System.currentTimeMillis()
             while (true) {
-                val done = keys.count { lastPolled.containsKey(it) && (lastPolled[it] ?: 0L) >= start - 60_000 || silent.containsKey(it) }
-                progress("Чтение данных: $done из ${keys.size} запросов")
-                if (done >= keys.size || System.currentTimeMillis() - start > 60_000) break
+                val done = keys.count { (lastPolled[it] ?: 0L) >= start || silent.containsKey(it) }
+                progress(done, keys.size)
+                if (done >= keys.size || System.currentTimeMillis() - start > timeoutMs) break
                 delay(500)
             }
             delay(1500) // let the last answers arrive
-            progress("Чтение кодов неисправностей…")
-            _codes.value = readTroubleCodes { progress("Коды: $it") }
-            saveSnapshot()
-            _lastCheck.value = System.currentTimeMillis()
         } finally {
             activeGroups = previous
         }
+    }
+
+    // ---------------- Data for improving the app ----------------
+
+    /** Last raw answer per command key (hex payload, or the adapter's text when there was no data). */
+    private val raw = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /**
+     * Collects everything needed to check and improve the decoding: one pass over all known requests,
+     * raw answers, trouble codes, a scan of the battery unit (21 01…21 FF) and the adapter log.
+     * Read-only like everything else. Returns a text file ready to share.
+     */
+    suspend fun collectDiagnostics(nominalAh: Double, progress: (String) -> Unit): File {
+        val e = elm ?: throw IllegalStateException("Сначала подключитесь к адаптеру")
+        val started = System.currentTimeMillis()
+        val allGroups = db.commands.flatMap { c -> c.signals.map { it.group } }.toSet()
+        pollGroupsOnce(allGroups, 150_000) { done, total -> progress("1/3 · Все параметры: $done из $total запросов") }
+        progress("2/3 · Коды неисправностей…")
+        _codes.value = readTroubleCodes { progress("2/3 · Коды: $it") }
+        saveSnapshot()
+        _lastCheck.value = System.currentTimeMillis()
+        val scan = scanEcu("761", "762") { id -> progress("3/3 · Блок батареи: 21 %02X из FF".format(id)) }
+
+        val fmtTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+        val sb = StringBuilder()
+        sb.appendLine("PHEV Monitor — данные для улучшения приложения")
+        sb.appendLine("Версия приложения: ${lt.strikkz.phevmonitor.BuildConfig.VERSION_NAME}")
+        sb.appendLine("Время: ${fmtTime.format(Date())}, сбор занял ${(System.currentTimeMillis() - started) / 1000} с")
+        sb.appendLine("Android: ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+        val st = _state.value
+        if (st is LinkState.Connected) sb.appendLine("Соединение: ${st.label}; адаптер: ${st.adapter}; 12 В: ${st.voltage}")
+        sb.appendLine("Адаптер: ATFCSH ${if (e.supportsFlowControl) "да" else "нет"}, ATCRA ${if (e.supportsCra) "да" else "нет"}")
+        sb.appendLine("Номинал для SoH: $nominalAh А·ч")
+
+        sb.appendLine().appendLine("== ЗАКЛЮЧЕНИЕ ==")
+        val rep = report(nominalAh)
+        sb.appendLine(rep.summary)
+        rep.findings.forEach { f -> sb.appendLine("[${f.level}] ${f.area}: ${f.title} — ${f.text.replace('\n', ' ')} (основание: ${f.basis})") }
+
+        sb.appendLine().appendLine("== РАСШИФРОВАННЫЕ ЗНАЧЕНИЯ ==")
+        val vals = _values.value
+        for (c in db.commands) {
+            for (sig in c.signals) {
+                val v = vals[sig.id] ?: continue
+                sb.appendLine("${c.hdr} ${c.request}\t${sig.id}\t${sig.name}\t${String.format(Locale.US, "%.4f", v.value)}\t${v.text}${if (sig.beta) "\tβ" else ""}")
+            }
+        }
+
+        sb.appendLine().appendLine("== СЫРЫЕ ОТВЕТЫ ==")
+        for (c in db.commands) {
+            sb.appendLine("${c.hdr}/${c.rax} ${c.request}: ${raw[c.key] ?: "не опрашивался"}")
+        }
+
+        sb.appendLine().appendLine("== КОДЫ НЕИСПРАВНОСТЕЙ ==")
+        val codes = _codes.value
+        if (codes.isNullOrEmpty()) sb.appendLine("нет") else codes.forEach { sb.appendLine("${it.code}\t${it.ecu}\t${it.status}\t${it.description ?: ""}") }
+
+        sb.appendLine().appendLine("== СКАН БЛОКА БАТАРЕИ 761/762 (21 01…21 FF) ==")
+        if (scan.isEmpty()) sb.appendLine("нет ответов") else scan.forEach { sb.appendLine("${it.request}: ${it.hex}") }
+
+        sb.appendLine().appendLine("== ИСТОРИЯ ПРОВЕРОК ==")
+        sb.appendLine(HistoryStore.HEADER)
+        history.load().forEach { sb.appendLine(HistoryStore.format(it)) }
+
+        sb.appendLine().appendLine("== ЖУРНАЛ ОБМЕНА С АДАПТЕРОМ (последние строки) ==")
+        _console.value.takeLast(300).forEach { sb.appendLine(it) }
+
+        val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "logs").apply { mkdirs() }
+        val name = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date())
+        val file = File(dir, "phev-diagnostics_$name.txt")
+        file.writeText(sb.toString())
+        return file
     }
 
     private fun saveSnapshot() {
@@ -216,6 +294,7 @@ class CarSession(private val context: Context, val db: SignalDb) {
         when (reply) {
             is Elm327.Reply.Data -> {
                 val payload = reply.messages.values.first()
+                raw[c.key] = payload.joinToString(" ") { "%02X".format(it) }
                 val data = c.dataOf(payload)
                 if (data == null) {
                     // 7F xx 12/11 = not supported; try again much later
@@ -230,6 +309,10 @@ class CarSession(private val context: Context, val db: SignalDb) {
                 silent.remove(c.key)
             }
             is Elm327.Reply.NoData, is Elm327.Reply.Error -> {
+                raw[c.key] = when (reply) {
+                    is Elm327.Reply.Error -> "ошибка: " + reply.text
+                    else -> "нет ответа"
+                }
                 silent[c.key] = System.currentTimeMillis() + 30_000
             }
         }
