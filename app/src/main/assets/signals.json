@@ -258,26 +258,7 @@
    "pid": "27",
    "freq": 15.0,
    "src": "obdb",
-   "signals": [
-    {
-     "id": "OPHEV_TP_SPARE",
-     "name": "Давление запасного колеса",
-     "group": "tires",
-     "bix": 64,
-     "len": 8,
-     "unit": "psi",
-     "div": 5
-    },
-    {
-     "id": "OPHEV_TT_SPARE",
-     "name": "Температура запасного колеса",
-     "group": "tires",
-     "bix": 72,
-     "len": 8,
-     "unit": "celsius",
-     "add": -50
-    }
-   ]
+   "signals": []
   },
   {
    "hdr": "600",
@@ -1250,15 +1231,6 @@
      "add": -40
     },
     {
-     "id": "OPHEV_FMOT_COIL_W_T",
-     "name": "Обмотка W переднего мотора",
-     "group": "drive",
-     "bix": 200,
-     "len": 8,
-     "unit": "celsius",
-     "add": -40
-    },
-    {
      "id": "OPHEV_FMOT_COOLANT_REQ",
      "name": "Запрос потока ОЖ (перед. мотор)",
      "group": "drive",
@@ -1281,15 +1253,6 @@
      "bix": 232,
      "len": 8,
      "unit": "scalar"
-    },
-    {
-     "id": "OPHEV_FMOT_IGBT3_T",
-     "name": "Транзистор 3 переднего инвертора",
-     "group": "drive",
-     "bix": 240,
-     "len": 8,
-     "unit": "celsius",
-     "add": -40
     }
    ]
   },
@@ -1426,27 +1389,10 @@
      "div": 10
     },
     {
-     "id": "OPHEV_BMU_FAN_DUTY",
-     "name": "Вентилятор охлаждения батареи",
-     "group": "battery",
-     "bix": 312,
-     "len": 8,
-     "unit": "percent"
-    },
-    {
      "id": "OPHEV_BMU_CELL_AVG_V",
      "name": "Среднее напряжение ячейки",
      "group": "battery",
      "bix": 384,
-     "len": 16,
-     "unit": "volts",
-     "div": 1000
-    },
-    {
-     "id": "OPHEV_BMU_DIFF_LIMIT_V",
-     "name": "Порог ошибки разброса",
-     "group": "battery",
-     "bix": 400,
      "len": 16,
      "unit": "volts",
      "div": 1000
@@ -1529,12 +1475,13 @@
     },
     {
      "id": "X_BMU_I",
-     "name": "Ток батареи",
+     "name": "Ток батареи (+ заряд / − разряд)",
      "group": "battery",
      "bix": 112,
      "len": 16,
      "unit": "amps",
-     "add": -350,
+     "div": 100,
+     "signed": true,
      "beta": true
     }
    ]
@@ -1544,8 +1491,8 @@
    "rax": "762",
    "svc": "21",
    "pid": "02",
-   "freq": 1.0,
-   "src": "obdb",
+   "freq": 2.0,
+   "src": "obdb+fix",
    "signals": [
     {
      "id": "OPHEV_BMU_CELL_01_V",
@@ -1553,8 +1500,8 @@
      "group": "cells",
      "bix": 0,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_02_V",
@@ -1562,8 +1509,8 @@
      "group": "cells",
      "bix": 16,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_03_V",
@@ -1571,8 +1518,8 @@
      "group": "cells",
      "bix": 32,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_04_V",
@@ -1580,8 +1527,8 @@
      "group": "cells",
      "bix": 48,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_05_V",
@@ -1589,8 +1536,8 @@
      "group": "cells",
      "bix": 64,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_06_V",
@@ -1598,8 +1545,8 @@
      "group": "cells",
      "bix": 80,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_07_V",
@@ -1607,8 +1554,8 @@
      "group": "cells",
      "bix": 96,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_08_V",
@@ -1616,656 +1563,1166 @@
      "group": "cells",
      "bix": 112,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_09_V",
      "name": "Ячейка 9",
      "group": "cells",
-     "bix": 128,
+     "bix": 192,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_10_V",
      "name": "Ячейка 10",
      "group": "cells",
-     "bix": 144,
+     "bix": 208,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_11_V",
      "name": "Ячейка 11",
      "group": "cells",
-     "bix": 160,
+     "bix": 224,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_12_V",
      "name": "Ячейка 12",
      "group": "cells",
-     "bix": 176,
+     "bix": 240,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_13_V",
      "name": "Ячейка 13",
      "group": "cells",
-     "bix": 192,
+     "bix": 256,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_14_V",
      "name": "Ячейка 14",
      "group": "cells",
-     "bix": 208,
+     "bix": 272,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_15_V",
      "name": "Ячейка 15",
      "group": "cells",
-     "bix": 224,
+     "bix": 288,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_16_V",
      "name": "Ячейка 16",
      "group": "cells",
-     "bix": 240,
+     "bix": 304,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_17_V",
      "name": "Ячейка 17",
      "group": "cells",
-     "bix": 256,
+     "bix": 384,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_18_V",
      "name": "Ячейка 18",
      "group": "cells",
-     "bix": 272,
+     "bix": 400,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_19_V",
      "name": "Ячейка 19",
      "group": "cells",
-     "bix": 288,
+     "bix": 416,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_20_V",
      "name": "Ячейка 20",
      "group": "cells",
-     "bix": 304,
+     "bix": 432,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_21_V",
      "name": "Ячейка 21",
      "group": "cells",
-     "bix": 320,
+     "bix": 448,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_22_V",
      "name": "Ячейка 22",
      "group": "cells",
-     "bix": 336,
+     "bix": 464,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_23_V",
      "name": "Ячейка 23",
      "group": "cells",
-     "bix": 352,
+     "bix": 480,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_24_V",
      "name": "Ячейка 24",
      "group": "cells",
-     "bix": 368,
+     "bix": 496,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_25_V",
      "name": "Ячейка 25",
      "group": "cells",
-     "bix": 384,
+     "bix": 576,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_26_V",
      "name": "Ячейка 26",
      "group": "cells",
-     "bix": 400,
+     "bix": 592,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_27_V",
      "name": "Ячейка 27",
      "group": "cells",
-     "bix": 416,
+     "bix": 608,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_28_V",
      "name": "Ячейка 28",
      "group": "cells",
-     "bix": 432,
+     "bix": 624,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_29_V",
      "name": "Ячейка 29",
      "group": "cells",
-     "bix": 448,
+     "bix": 640,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_30_V",
      "name": "Ячейка 30",
      "group": "cells",
-     "bix": 464,
+     "bix": 656,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_31_V",
      "name": "Ячейка 31",
      "group": "cells",
-     "bix": 480,
+     "bix": 672,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_32_V",
      "name": "Ячейка 32",
      "group": "cells",
-     "bix": 496,
+     "bix": 688,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_33_V",
      "name": "Ячейка 33",
      "group": "cells",
-     "bix": 512,
+     "bix": 768,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_34_V",
      "name": "Ячейка 34",
      "group": "cells",
-     "bix": 528,
+     "bix": 784,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_35_V",
      "name": "Ячейка 35",
      "group": "cells",
-     "bix": 544,
+     "bix": 800,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_36_V",
      "name": "Ячейка 36",
      "group": "cells",
-     "bix": 560,
+     "bix": 816,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_37_V",
      "name": "Ячейка 37",
      "group": "cells",
-     "bix": 576,
+     "bix": 832,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_38_V",
      "name": "Ячейка 38",
      "group": "cells",
-     "bix": 592,
+     "bix": 848,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_39_V",
      "name": "Ячейка 39",
      "group": "cells",
-     "bix": 608,
+     "bix": 864,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_40_V",
      "name": "Ячейка 40",
      "group": "cells",
-     "bix": 624,
+     "bix": 880,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_41_V",
      "name": "Ячейка 41",
      "group": "cells",
-     "bix": 640,
+     "bix": 1152,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_42_V",
      "name": "Ячейка 42",
      "group": "cells",
-     "bix": 656,
+     "bix": 1168,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_43_V",
      "name": "Ячейка 43",
      "group": "cells",
-     "bix": 672,
+     "bix": 1184,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_44_V",
      "name": "Ячейка 44",
      "group": "cells",
-     "bix": 688,
+     "bix": 1200,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_45_V",
      "name": "Ячейка 45",
      "group": "cells",
-     "bix": 704,
+     "bix": 1216,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_46_V",
      "name": "Ячейка 46",
      "group": "cells",
-     "bix": 720,
+     "bix": 1232,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_47_V",
      "name": "Ячейка 47",
      "group": "cells",
-     "bix": 736,
+     "bix": 1248,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_48_V",
      "name": "Ячейка 48",
      "group": "cells",
-     "bix": 752,
+     "bix": 1264,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_49_V",
      "name": "Ячейка 49",
      "group": "cells",
-     "bix": 768,
+     "bix": 1344,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_50_V",
      "name": "Ячейка 50",
      "group": "cells",
-     "bix": 784,
+     "bix": 1360,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_51_V",
      "name": "Ячейка 51",
      "group": "cells",
-     "bix": 800,
+     "bix": 1376,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_52_V",
      "name": "Ячейка 52",
      "group": "cells",
-     "bix": 816,
+     "bix": 1392,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_53_V",
      "name": "Ячейка 53",
      "group": "cells",
-     "bix": 832,
+     "bix": 1408,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_54_V",
      "name": "Ячейка 54",
      "group": "cells",
-     "bix": 848,
+     "bix": 1424,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_55_V",
      "name": "Ячейка 55",
      "group": "cells",
-     "bix": 864,
+     "bix": 1440,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_56_V",
      "name": "Ячейка 56",
      "group": "cells",
-     "bix": 880,
+     "bix": 1456,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_57_V",
      "name": "Ячейка 57",
      "group": "cells",
-     "bix": 896,
+     "bix": 1536,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_58_V",
      "name": "Ячейка 58",
      "group": "cells",
-     "bix": 912,
+     "bix": 1552,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_59_V",
      "name": "Ячейка 59",
      "group": "cells",
-     "bix": 928,
+     "bix": 1568,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_60_V",
      "name": "Ячейка 60",
      "group": "cells",
-     "bix": 944,
+     "bix": 1584,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_61_V",
      "name": "Ячейка 61",
      "group": "cells",
-     "bix": 960,
+     "bix": 1600,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_62_V",
      "name": "Ячейка 62",
      "group": "cells",
-     "bix": 976,
+     "bix": 1616,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_63_V",
      "name": "Ячейка 63",
      "group": "cells",
-     "bix": 992,
+     "bix": 1632,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_64_V",
      "name": "Ячейка 64",
      "group": "cells",
-     "bix": 1008,
+     "bix": 1648,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_65_V",
      "name": "Ячейка 65",
      "group": "cells",
-     "bix": 1024,
+     "bix": 1728,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_66_V",
      "name": "Ячейка 66",
      "group": "cells",
-     "bix": 1040,
+     "bix": 1744,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_67_V",
      "name": "Ячейка 67",
      "group": "cells",
-     "bix": 1056,
+     "bix": 1760,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_68_V",
      "name": "Ячейка 68",
      "group": "cells",
-     "bix": 1072,
+     "bix": 1776,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_69_V",
      "name": "Ячейка 69",
      "group": "cells",
-     "bix": 1088,
+     "bix": 1792,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_70_V",
      "name": "Ячейка 70",
      "group": "cells",
-     "bix": 1104,
+     "bix": 1808,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_71_V",
      "name": "Ячейка 71",
      "group": "cells",
-     "bix": 1120,
+     "bix": 1824,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_72_V",
      "name": "Ячейка 72",
      "group": "cells",
-     "bix": 1136,
+     "bix": 1840,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_73_V",
      "name": "Ячейка 73",
      "group": "cells",
-     "bix": 1152,
+     "bix": 1920,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_74_V",
      "name": "Ячейка 74",
      "group": "cells",
-     "bix": 1168,
+     "bix": 1936,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_75_V",
      "name": "Ячейка 75",
      "group": "cells",
-     "bix": 1184,
+     "bix": 1952,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_76_V",
      "name": "Ячейка 76",
      "group": "cells",
-     "bix": 1200,
+     "bix": 1968,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_77_V",
      "name": "Ячейка 77",
      "group": "cells",
-     "bix": 1216,
+     "bix": 1984,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_78_V",
      "name": "Ячейка 78",
      "group": "cells",
-     "bix": 1232,
+     "bix": 2000,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_79_V",
      "name": "Ячейка 79",
      "group": "cells",
-     "bix": 1248,
+     "bix": 2016,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
     },
     {
      "id": "OPHEV_BMU_CELL_80_V",
      "name": "Ячейка 80",
      "group": "cells",
-     "bix": 1264,
+     "bix": 2032,
      "len": 16,
-     "unit": "volts",
-     "div": 1000
+     "div": 1000,
+     "unit": "volts"
+    }
+   ]
+  },
+  {
+   "hdr": "761",
+   "rax": "762",
+   "svc": "21",
+   "pid": "03",
+   "freq": 5.0,
+   "src": "real-data",
+   "signals": [
+    {
+     "id": "X_BMU_TEMP_01",
+     "name": "Модуль 1, датчик 1",
+     "group": "cells",
+     "bix": 0,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_02",
+     "name": "Модуль 1, датчик 2",
+     "group": "cells",
+     "bix": 8,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_03",
+     "name": "Модуль 1, датчик 3",
+     "group": "cells",
+     "bix": 16,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_04",
+     "name": "Модуль 1, датчик 4",
+     "group": "cells",
+     "bix": 24,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_05",
+     "name": "Модуль 1, датчик 5",
+     "group": "cells",
+     "bix": 32,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_06",
+     "name": "Модуль 2, датчик 1",
+     "group": "cells",
+     "bix": 48,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_07",
+     "name": "Модуль 2, датчик 2",
+     "group": "cells",
+     "bix": 56,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_08",
+     "name": "Модуль 2, датчик 3",
+     "group": "cells",
+     "bix": 64,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_09",
+     "name": "Модуль 2, датчик 4",
+     "group": "cells",
+     "bix": 72,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_10",
+     "name": "Модуль 2, датчик 5",
+     "group": "cells",
+     "bix": 80,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_11",
+     "name": "Модуль 3, датчик 1",
+     "group": "cells",
+     "bix": 96,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_12",
+     "name": "Модуль 3, датчик 2",
+     "group": "cells",
+     "bix": 104,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_13",
+     "name": "Модуль 3, датчик 3",
+     "group": "cells",
+     "bix": 112,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_14",
+     "name": "Модуль 3, датчик 4",
+     "group": "cells",
+     "bix": 120,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_15",
+     "name": "Модуль 3, датчик 5",
+     "group": "cells",
+     "bix": 128,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_16",
+     "name": "Модуль 4, датчик 1",
+     "group": "cells",
+     "bix": 144,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_17",
+     "name": "Модуль 4, датчик 2",
+     "group": "cells",
+     "bix": 152,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_18",
+     "name": "Модуль 4, датчик 3",
+     "group": "cells",
+     "bix": 160,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_19",
+     "name": "Модуль 4, датчик 4",
+     "group": "cells",
+     "bix": 168,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_20",
+     "name": "Модуль 4, датчик 5",
+     "group": "cells",
+     "bix": 176,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_21",
+     "name": "Модуль 5, датчик 1",
+     "group": "cells",
+     "bix": 192,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_22",
+     "name": "Модуль 5, датчик 2",
+     "group": "cells",
+     "bix": 200,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_23",
+     "name": "Модуль 5, датчик 3",
+     "group": "cells",
+     "bix": 208,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_24",
+     "name": "Модуль 5, датчик 4",
+     "group": "cells",
+     "bix": 216,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_25",
+     "name": "Модуль 5, датчик 5",
+     "group": "cells",
+     "bix": 224,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_26",
+     "name": "Модуль 6, датчик 1",
+     "group": "cells",
+     "bix": 288,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_27",
+     "name": "Модуль 6, датчик 2",
+     "group": "cells",
+     "bix": 296,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_28",
+     "name": "Модуль 6, датчик 3",
+     "group": "cells",
+     "bix": 304,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_29",
+     "name": "Модуль 6, датчик 4",
+     "group": "cells",
+     "bix": 312,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_30",
+     "name": "Модуль 6, датчик 5",
+     "group": "cells",
+     "bix": 320,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_31",
+     "name": "Модуль 7, датчик 1",
+     "group": "cells",
+     "bix": 336,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_32",
+     "name": "Модуль 7, датчик 2",
+     "group": "cells",
+     "bix": 344,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_33",
+     "name": "Модуль 7, датчик 3",
+     "group": "cells",
+     "bix": 352,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_34",
+     "name": "Модуль 7, датчик 4",
+     "group": "cells",
+     "bix": 360,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_35",
+     "name": "Модуль 7, датчик 5",
+     "group": "cells",
+     "bix": 368,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_36",
+     "name": "Модуль 8, датчик 1",
+     "group": "cells",
+     "bix": 384,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_37",
+     "name": "Модуль 8, датчик 2",
+     "group": "cells",
+     "bix": 392,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_38",
+     "name": "Модуль 8, датчик 3",
+     "group": "cells",
+     "bix": 400,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_39",
+     "name": "Модуль 8, датчик 4",
+     "group": "cells",
+     "bix": 408,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_40",
+     "name": "Модуль 8, датчик 5",
+     "group": "cells",
+     "bix": 416,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_41",
+     "name": "Модуль 9, датчик 1",
+     "group": "cells",
+     "bix": 432,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_42",
+     "name": "Модуль 9, датчик 2",
+     "group": "cells",
+     "bix": 440,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_43",
+     "name": "Модуль 9, датчик 3",
+     "group": "cells",
+     "bix": 448,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_44",
+     "name": "Модуль 9, датчик 4",
+     "group": "cells",
+     "bix": 456,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_45",
+     "name": "Модуль 9, датчик 5",
+     "group": "cells",
+     "bix": 464,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_46",
+     "name": "Модуль 10, датчик 1",
+     "group": "cells",
+     "bix": 480,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_47",
+     "name": "Модуль 10, датчик 2",
+     "group": "cells",
+     "bix": 488,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_48",
+     "name": "Модуль 10, датчик 3",
+     "group": "cells",
+     "bix": 496,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_49",
+     "name": "Модуль 10, датчик 4",
+     "group": "cells",
+     "bix": 504,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_TEMP_50",
+     "name": "Модуль 10, датчик 5",
+     "group": "cells",
+     "bix": 512,
+     "len": 8,
+     "add": -40,
+     "unit": "celsius",
+     "beta": true
     }
    ]
   },

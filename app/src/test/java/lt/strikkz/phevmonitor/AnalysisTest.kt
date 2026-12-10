@@ -23,7 +23,7 @@ class AnalysisTest {
     @Test
     fun healthyCar() {
         val v = mapOf(
-            "OPHEV_BMU_CAP" to 38.5, "OPHEV_BMU_CELL_DIFF_V" to 0.008, "OPHEV_BMU_DIFF_LIMIT_V" to 0.3,
+            "OPHEV_BMU_CAP" to 38.5, "OPHEV_BMU_CELL_DIFF_V" to 0.008,
             "X_BMU_SOC" to 70.0, "OPHEV_BMU_RES_MAX" to 1.4, "OPHEV_BMU_RES_MIN" to 1.1,
         ) + cells(3.9)
         val r = Analysis.run(AnalysisInput(v, 40.0, 12.6, emptyList(), emptyList()))
@@ -40,14 +40,21 @@ class AnalysisTest {
     }
 
     @Test
-    fun spreadUsesCarLimit() {
-        val bad = Analysis.balance(mapOf("OPHEV_BMU_CELL_DIFF_V" to 0.31, "OPHEV_BMU_DIFF_LIMIT_V" to 0.3))!!
-        assertEquals(Level.BAD, bad.level)
-        val warn = Analysis.balance(mapOf("OPHEV_BMU_CELL_DIFF_V" to 0.16, "OPHEV_BMU_DIFF_LIMIT_V" to 0.3))!!
-        assertEquals(Level.WARN, warn.level)
+    fun spreadLevels() {
+        assertEquals(Level.OK, Analysis.balance(mapOf("OPHEV_BMU_CELL_DIFF_V" to 0.011))!!.level)
         val info = Analysis.balance(mapOf("OPHEV_BMU_CELL_DIFF_V" to 0.035, "X_BMU_SOC" to 15.0))!!
         assertEquals(Level.INFO, info.level)
         assertTrue(info.text.contains("низком заряде"))
+        assertEquals(Level.WARN, Analysis.balance(mapOf("OPHEV_BMU_CELL_DIFF_V" to 0.08))!!.level)
+        assertEquals(Level.BAD, Analysis.balance(mapOf("OPHEV_BMU_CELL_DIFF_V" to 0.15))!!.level)
+    }
+
+    @Test
+    fun emptyCalibrationHistory() {
+        val v = (1..10).flatMap { listOf("X_DBCAM${it}_KM" to 0.0, "X_DBCAM${it}_AH" to 40.0) }.toMap()
+        val f = Analysis.calibrationTrend(v, 40.0)
+        assertEquals(1, f.size)
+        assertTrue(f[0].title.contains("не сохранил"))
     }
 
     @Test

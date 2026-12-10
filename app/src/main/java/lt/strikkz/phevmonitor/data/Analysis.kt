@@ -26,8 +26,7 @@ data class AnalysisInput(
 
 /**
  * Turns raw values into conclusions. Pure Kotlin (no Android), covered by unit tests.
- * Thresholds: the car's own limits where it reports them (BMU spread error limit), otherwise
- * common Li-ion and lead-acid practice. Every finding names its basis.
+ * Thresholds: common Li-ion and lead-acid practice, checked against real data from a 2017 car. Every finding names its basis.
  */
 object Analysis {
 
@@ -95,6 +94,13 @@ object Analysis {
     fun calibrationTrend(v: Map<String, Double>, nominal: Double): List<Finding> {
         val pts = calibrations(v)
         val out = ArrayList<Finding>()
+        val slotsRead = (1..10).count { v["X_DBCAM${it}_KM"] != null }
+        if (slotsRead > 0 && pts.isEmpty()) {
+            out += Finding(AREA_BATT, Level.INFO, "Блок ещё не сохранил калибровок ёмкости",
+                "Все 10 записей истории калибровок (DBCAM) пустые. Поэтому темп износа по ним посчитать нельзя — " +
+                    "его покажет история полных проверок в приложении через несколько недель.",
+                "BMU: история калибровок DBCAM")
+        }
         if (pts.size >= 3 && pts.last().first - pts.first().first >= 3000) {
             val slope = slope(pts) // Ah per km
             val per10k = slope * 10_000
@@ -131,23 +137,29 @@ object Analysis {
             ?: v["OPHEV_BMU_CELL_MAX_V"]?.let { mx -> v["OPHEV_BMU_CELL_MIN_V"]?.let { mn -> mx - mn } }
             ?: return null
         if (diff < 0 || diff > 1.5) return null
-        val limit = v["OPHEV_BMU_DIFF_LIMIT_V"]?.takeIf { it in 0.02..1.0 }
         val mv = diff * 1000
         val soc = v["X_BMU_SOC"]
         val (level, title) = when {
-            limit != null && diff >= limit -> Level.BAD to "Разброс ячеек достиг порога ошибки"
-            limit != null && diff >= limit * 0.5 -> Level.WARN to "Большой разброс ячеек"
             mv <= 20 -> Level.OK to "Ячейки хорошо сбалансированы"
             mv <= 50 -> Level.INFO to "Небольшой разброс ячеек"
-            else -> Level.WARN to "Большой разброс ячеек"
+            mv <= 100 -> Level.WARN to "Большой разброс ячеек"
+            else -> Level.BAD to "Очень большой разброс ячеек"
         }
         var text = "Разница между самой сильной и самой слабой ячейкой %.0f мВ.".format(mv)
-        if (limit != null) text += " Сам блок батареи считает ошибкой %.0f мВ.".format(limit * 1000)
+        text += when (level) {
+            Level.OK -> " Для исправной батареи обычно до 20 мВ."
+            Level.INFO -> " Пока не страшно, но стоит следить."
+            else -> " BMU выравнивает ячейки сам, но если разброс держится или растёт — одна из ячеек слабеет."
+        }
         if (level != Level.OK && soc != null && soc < 25) {
             text += " При низком заряде разброс всегда больше — повторите проверку при заряде выше 50 %."
         }
-        val basis = "BMU: мин./макс. напряжение ячеек" + if (limit != null) "; порог ошибки BMU" else ""
-        return Finding(AREA_BATT, level, title, text, basis)
+        val pos = listOfNotNull(
+            v["OPHEV_BMU_CELL_MAX_ID"]?.toInt()?.let { PackMap.cellFromBmuId(it) }?.let { "сильнейшая №$it" },
+            v["OPHEV_BMU_CELL_MIN_ID"]?.toInt()?.let { PackMap.cellFromBmuId(it) }?.let { "слабейшая №$it" },
+        )
+        if (pos.isNotEmpty()) text += " Сейчас " + pos.joinToString(", ") + "."
+        return Finding(AREA_BATT, level, title, text, "BMU: мин./макс. напряжение ячеек")
     }
 
     fun cells(v: Map<String, Double>): List<Double?> =
@@ -195,8 +207,10 @@ object Analysis {
             ratio >= 1.5 -> Level.INFO to "Сопротивление ячеек различается"
             else -> Level.OK to "Сопротивление ячеек равномерное"
         }
+        val head = if (ratio < 1.15) "Внутреннее сопротивление всех ячеек почти одинаковое (%.1f–%.1f мОм). ".format(mn, mx)
+        else "Худшая ячейка имеет внутреннее сопротивление в %.1f раза выше лучшей. ".format(ratio)
         return Finding(AREA_BATT, level, title,
-            "Худшая ячейка имеет внутреннее сопротивление в %.1f раза выше лучшей. ".format(ratio) +
+            head +
                 "Высокое сопротивление — признак старения: ячейка сильнее греется и сильнее «проседает» под нагрузкой. " +
                 "Сравнивайте проверки при похожей температуре.",
             "BMU: макс./мин. внутреннее сопротивление ячеек")
@@ -206,7 +220,7 @@ object Analysis {
         val tMax = v["X_BMU_T_MAX"]?.takeIf { it in -40.0..90.0 } ?: return emptyList()
         val tMin = v["X_BMU_T_MIN"]?.takeIf { it in -40.0..90.0 } ?: tMax
         val out = ArrayList<Finding>()
-        val basis = "BMU: макс./мин. температура (β — формула не подтверждена вторым источником)"
+        val basis = "BMU: 50 датчиков температуры модулей (β — смещение −40 °C не подтверждено вторым источником)"
         when {
             tMax >= 50 -> out += Finding(AREA_BATT, Level.WARN, "Батарея горячая",
                 "Температура батареи до %.0f °C. При такой температуре BMU ограничивает мощность, а батарея быстрее стареет. ".format(tMax) +

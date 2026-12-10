@@ -1,5 +1,6 @@
 package lt.strikkz.phevmonitor
 
+import lt.strikkz.phevmonitor.data.PackMap
 import lt.strikkz.phevmonitor.data.Signal
 import lt.strikkz.phevmonitor.data.SignalDb
 import lt.strikkz.phevmonitor.obd.Dtc
@@ -67,6 +68,63 @@ class DecodingTest {
         assertEquals(3.976, value("OPHEV_BMU_CELL_MIN_V", data), 0.0001)
         assertEquals(36.0, value("OPHEV_BMU_CELL_MAX_ID", data), 0.0)
         assertEquals(3.0, value("OPHEV_BMU_CELL_MIN_ID", data), 0.0)
+    }
+
+    // Real answers from the user's 2017 Outlander PHEV (diagnostics file, 10 Dec 2026)
+    private fun hex(s: String) = s.split(" ").map { it.toInt(16) }
+    private val real2101 = hex("61 01 5F 69 0F 81 48 0F 75 12 0C 61 34 08 32 24 01 A4 00 00 00 00 00 01 00 01 30 28 28 01 6E 00 9C 5A E4 00 0C 0F 78 8B 90 64 00 00 00 00 00 00 00 00 0F 79 00 07 00")
+    private val real2102 = hex("61 02 0F 7C 0F 7C 0F 7C 0F 7C 0F 81 0F 7E 0F 81 0F 7F FF FE FF FE FF FE FF FE 0F 7B 0F 81 0F 7E 0F 7E 0F 7B 0F 7B 0F 78 0F 7B FF FE FF FE FF FE FF FE 0F 79 0F 79 0F 79 0F 7B 0F 7C 0F 7B 0F 79 0F 7C FF FE FF FE FF FE FF FE 0F 79 0F 7C 0F 7E 0F 78 0F 79 0F 7C 0F 78 0F 79 FF FE FF FE FF FE FF FE 0F 7E 0F 7B 0F 7B 0F 7C 0F 7F 0F 7E 0F 7F 0F 81 FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE 0F 81 0F 81 0F 7F 0F 82 0F 7E 0F 7F 0F 7E 0F 7C FF FE FF FE FF FE FF FE 0F 7B 0F 79 0F 7B 0F 7B 0F 7C 0F 7F 0F 7F 0F 7F FF FE FF FE FF FE FF FE 0F 82 0F 7E 0F 7C 0F 7C 0F 7B 0F 7B 0F 78 0F 78 FF FE FF FE FF FE FF FE 0F 76 0F 78 0F 78 0F 7C 0F 7E 0F 7C 0F 7F 0F 7E FF FE FF FE FF FE FF FE 0F 82 0F 7F 0F 7F 0F 82 0F 7B 0F 7F 0F 7E 0F 7F FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE FF FE")
+    private val real2103 = hex("61 03 33 33 33 33 33 FE 33 33 34 34 34 FE 34 34 34 34 33 FE 33 34 33 33 33 FE 33 33 33 33 33 FE FE FE FE FE FE FE 32 33 33 33 33 FE 33 33 33 33 33 FE 33 33 34 34 34 FE 33 33 33 33 33 FE 32 33 33 33 33 FE FE FE FE FE FE FE")
+
+    private fun decodeAll(request: String, payload: List<Int>): Map<String, Double> {
+        val cmd = db.commands.first { it.hdr == "761" && it.request == request }
+        val data = cmd.dataOf(payload)!!
+        return cmd.signals.associate { it.id to it.decode(data)!! }
+    }
+
+    @Test
+    fun realCellsSkipEmptySlots() {
+        val v = decodeAll("2102", real2102)
+        val cells = (1..80).map { v.getValue("OPHEV_BMU_CELL_%02d_V".format(it)) }
+        assertTrue(cells.all { it in 3.9..4.0 })
+        // the pack voltage is the sum of the 80 cells
+        assertEquals(316.9, cells.sum(), 0.5) // BMU pack voltage 316.9 V; cells read a moment later while charging
+        assertEquals(3.958, cells[64], 0.0001) // the weakest cell in this sample
+    }
+
+    @Test
+    fun realMinMaxIdsMapToCellNumbers() {
+        val v21 = decodeAll("2101", real2101)
+        val v22 = decodeAll("2102", real2102)
+        val maxCell = PackMap.cellFromBmuId(v21.getValue("OPHEV_BMU_CELL_MAX_ID").toInt())!!
+        // BMU says max 3.969 V; the 2102 answer a moment later has this cell at 3.969 V
+        assertEquals(41, maxCell)
+        assertEquals(3.969, v22.getValue("OPHEV_BMU_CELL_%02d_V".format(maxCell)), 0.0001)
+        assertEquals(null, PackMap.cellFromBmuId(8))   // empty slot
+        assertEquals(null, PackMap.cellFromBmuId(60))  // CMU 6 does not exist
+    }
+
+    @Test
+    fun realTemperaturesAndCurrent() {
+        val v21 = decodeAll("2101", real2101)
+        val v23 = decodeAll("2103", real2103)
+        val temps = (1..50).map { v23.getValue("X_BMU_TEMP_%02d".format(it)) }
+        assertEquals(v21.getValue("X_BMU_T_MAX"), temps.max(), 0.0)
+        assertEquals(v21.getValue("X_BMU_T_MIN"), temps.min(), 0.0)
+        val maxSensor = PackMap.sensorFromBmuId(v21.getValue("X_BMU_T_MAX_ID").toInt())!!
+        assertEquals(v21.getValue("X_BMU_T_MAX"), temps[maxSensor - 1], 0.0)
+        // 01 A4 = 4.20 A; remaining charge rose 15.5 -> 15.6 Ah in about 1.5 min, i.e. ~4 A of charging
+        assertEquals(4.2, v21.getValue("X_BMU_I"), 0.001)
+        assertEquals(36.6, v21.getValue("OPHEV_BMU_CAP"), 0.001)
+        assertEquals(316.9, v21.getValue("X_BMU_PACK_V"), 0.001)
+    }
+
+    @Test
+    fun signedValues() {
+        val s = db.signalsById.getValue("X_BMU_I")
+        val data = MutableList(20) { 0 }
+        data[14] = 0xFF; data[15] = 0x38 // -200 -> -2.00 A
+        assertEquals(-2.0, s.decode(data)!!, 0.0001)
     }
 
     @Test

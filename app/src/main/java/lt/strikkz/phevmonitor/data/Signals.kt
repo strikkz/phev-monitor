@@ -14,10 +14,12 @@ data class Signal(
     val littleEndian: Boolean,
     val unit: String,
     val beta: Boolean,
+    val signed: Boolean = false,
 ) {
     /** Decodes this signal from the data bytes that follow the response echo. Null if too short. */
     fun decode(data: List<Int>): Double? {
-        val raw = extractBits(data, bix, len, littleEndian) ?: return null
+        var raw = extractBits(data, bix, len, littleEndian) ?: return null
+        if (signed && len in 2..62 && raw >= (1L shl (len - 1))) raw -= (1L shl len)
         return raw.toDouble() * mul / div + add
     }
 
@@ -104,6 +106,7 @@ class SignalDb(val ecus: List<Ecu>, val commands: List<Command>) {
                                 littleEndian = s.optBoolean("le", false),
                                 unit = s.optString("unit", "scalar"),
                                 beta = s.optBoolean("beta", false),
+                                signed = s.optBoolean("signed", false),
                             )
                         }
                     }
@@ -150,4 +153,34 @@ object Units {
             else -> if (value == Math.floor(value) && Math.abs(value) < 1e9) "%.0f".format(value) else n(2)
         }
     }
+}
+
+/**
+ * Battery layout of the first-generation Outlander PHEV, checked on real data from a 2017 car:
+ * 10 modules (CMU 1–5 and 7–11; there is no CMU 6), 8 cells and 5 temperature sensors each.
+ * The BMU reports min/max cell and sensor as 0-based slot numbers: 12 slots per module for cells,
+ * 6 slots per module for temperature sensors.
+ */
+object PackMap {
+    private val modules = listOf(0, 1, 2, 3, 4, 6, 7, 8, 9, 10)
+
+    /** BMU cell id (slot) -> cell number 1..80 as shown in the app, or null. */
+    fun cellFromBmuId(id: Int): Int? {
+        val r = modules.indexOf(id / 12)
+        val p = id % 12
+        return if (r < 0 || p > 7) null else r * 8 + p + 1
+    }
+
+    /** BMU temperature sensor id (slot) -> sensor number 1..50, or null. */
+    fun sensorFromBmuId(id: Int): Int? {
+        val r = modules.indexOf(id / 6)
+        val p = id % 6
+        return if (r < 0 || p > 4) null else r * 5 + p + 1
+    }
+
+    /** Module 1..10 of cell 1..80. */
+    fun moduleOfCell(n: Int): Int = (n - 1) / 8 + 1
+
+    /** Module 1..10 of temperature sensor 1..50. */
+    fun moduleOfSensor(n: Int): Int = (n - 1) / 5 + 1
 }

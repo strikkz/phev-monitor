@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import lt.strikkz.phevmonitor.Prefs
 import lt.strikkz.phevmonitor.data.CarSession
+import lt.strikkz.phevmonitor.data.PackMap
 import lt.strikkz.phevmonitor.data.Value
 
 @Composable
@@ -81,11 +82,11 @@ fun BatteryScreen(session: CarSession, prefs: Prefs) {
             ValueRow("Энергия при полной зарядке (≈)", cap?.let { "%.1f кВт·ч".format(it * 3.7 * 80 / 1000) })
             SignalRow(db, v, "X_BMU_SOC_DISP", "Заряд для дисплея")
             SignalRow(db, v, "X_BMU_PACK_V")
-            SignalRow(db, v, "X_BMU_I", "Ток (+ разряд / − заряд)")
-            ValueRow("Мощность", fmt(power, 1, " кВт"), beta = true)
+            SignalRow(db, v, "X_BMU_I", "Ток (+ заряд / − разряд)")
+            ValueRow("Мощность (+ заряд / − разряд)", fmt(power, 2, " кВт"), beta = true)
         }
 
-        SectionCard("Ячейки") {
+        SectionCard("Ячейки (номера 1–80, как на вкладке «Ячейки»)") {
             ValueRow("Макс.", cellText(v, "OPHEV_BMU_CELL_MAX_V", "OPHEV_BMU_CELL_MAX_ID"))
             ValueRow("Мин.", cellText(v, "OPHEV_BMU_CELL_MIN_V", "OPHEV_BMU_CELL_MIN_ID"))
             val diff = d("OPHEV_BMU_CELL_DIFF_V")
@@ -98,10 +99,9 @@ fun BatteryScreen(session: CarSession, prefs: Prefs) {
             SignalRow(db, v, "OPHEV_BMU_RES_MIN")
         }
 
-        SectionCard("Температура и охлаждение") {
-            SignalRow(db, v, "X_BMU_T_MAX")
-            SignalRow(db, v, "X_BMU_T_MIN")
-            SignalRow(db, v, "OPHEV_BMU_FAN_DUTY")
+        SectionCard("Температура") {
+            ValueRow("Макс. температура", sensorText(v, "X_BMU_T_MAX", "X_BMU_T_MAX_ID"), beta = true)
+            ValueRow("Мин. температура", sensorText(v, "X_BMU_T_MIN", "X_BMU_T_MIN_ID"), beta = true)
         }
 
         SectionCard("Пределы мощности") {
@@ -120,8 +120,14 @@ fun BatteryScreen(session: CarSession, prefs: Prefs) {
 
 private fun cellText(v: Map<String, Value>, voltId: String, numId: String): String? {
     val volts = v[voltId]?.value ?: return null
-    val n = v[numId]?.value?.toInt()
-    return "%.3f В".format(volts) + (n?.let { " (№$it)" } ?: "")
+    val n = v[numId]?.value?.toInt()?.let { PackMap.cellFromBmuId(it) }
+    return "%.3f В".format(volts) + (n?.let { " (№$it, модуль ${PackMap.moduleOfCell(it)})" } ?: "")
+}
+
+private fun sensorText(v: Map<String, Value>, tId: String, numId: String): String? {
+    val t = v[tId]?.value ?: return null
+    val n = v[numId]?.value?.toInt()?.let { PackMap.sensorFromBmuId(it) }
+    return "%.0f °C".format(t) + (n?.let { " (модуль ${PackMap.moduleOfSensor(it)})" } ?: "")
 }
 
 @Composable
@@ -174,10 +180,25 @@ fun CellsScreen(session: CarSession) {
                 }
             }
         }
+        SectionCard("Температуры модулей (5 датчиков в модуле)  β") {
+            val temps = (1..50).map { v["X_BMU_TEMP_%02d".format(it)]?.value?.takeIf { t -> t > -40 && t < 100 } }
+            if (temps.all { it == null }) {
+                Text("Нет данных", color = Muted)
+            } else for (m in 0 until 10) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                    Text("М%-2d".format(m + 1), fontFamily = FontFamily.Monospace, color = Muted,
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 6.dp))
+                    temps.subList(m * 5, m * 5 + 5).forEach { t ->
+                        Text(t?.let { "%.0f°".format(it) } ?: "—", fontFamily = FontFamily.Monospace,
+                            style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
         SectionCard("Напряжения модулей (CMU)") {
             (1..11).forEach { i -> SignalRow(session.db, v, "OPHEV_CMU_${i}_V") }
         }
-        Hint("Синим — самая слабая ячейка, красным — самая сильная. Нумерация ячеек — как у BMU.")
+        Hint("Синим — самая слабая ячейка, красным — самая сильная. Модули М1–М10 соответствуют блокам CMU 1–5 и 7–11 (CMU 6 в этой батарее нет).")
         Spacer(Modifier.height(16.dp))
     }
 }

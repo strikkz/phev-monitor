@@ -55,7 +55,8 @@ class CarSession(private val context: Context, val db: SignalDb) {
 
     @Volatile var activeGroups: Set<String> = setOf("battery")
 
-    val history = HistoryStore(File(context.filesDir, "history.csv"))
+    // v2: cell numbers are 1..80 (the first file stored raw BMU slot ids)
+    val history = HistoryStore(File(context.filesDir, "history_v2.csv"))
 
     /** Codes from the last read in this app session; null = not read yet. */
     private val _codes = MutableStateFlow<List<TroubleCode>?>(null)
@@ -197,8 +198,8 @@ class CarSession(private val context: Context, val db: SignalDb) {
                 cellMinV = d("OPHEV_BMU_CELL_MIN_V"),
                 cellMaxV = d("OPHEV_BMU_CELL_MAX_V"),
                 cellDiffV = d("OPHEV_BMU_CELL_DIFF_V"),
-                cellMinId = d("OPHEV_BMU_CELL_MIN_ID")?.toInt(),
-                cellMaxId = d("OPHEV_BMU_CELL_MAX_ID")?.toInt(),
+                cellMinId = d("OPHEV_BMU_CELL_MIN_ID")?.toInt()?.let { PackMap.cellFromBmuId(it) },
+                cellMaxId = d("OPHEV_BMU_CELL_MAX_ID")?.toInt()?.let { PackMap.cellFromBmuId(it) },
                 resMax = d("OPHEV_BMU_RES_MAX"),
                 resMin = d("OPHEV_BMU_RES_MIN"),
                 tMax = d("X_BMU_T_MAX"),

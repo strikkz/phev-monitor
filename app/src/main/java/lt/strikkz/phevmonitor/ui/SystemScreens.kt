@@ -97,10 +97,11 @@ private fun ChargingPanel(session: CarSession) {
                 val rows = (1..10).mapNotNull { n ->
                     val ah = v["X_DBCAM${n}_AH"]?.value
                     val km = v["X_DBCAM${n}_KM"]?.value
-                    if (ah == null && km == null) null else Triple(n, ah, km)
+                    if (ah == null || km == null || km <= 0.0) null else Triple(n, ah, km)
                 }
+                val read = (1..10).any { v["X_DBCAM${it}_KM"] != null }
                 if (rows.isEmpty()) {
-                    Text("Нет данных", color = Muted)
+                    Text(if (read) "Блок не сохранил ни одной калибровки — все 10 записей пустые." else "Нет данных", color = Muted)
                 } else {
                     rows.forEach { (n, ah, km) ->
                         ValueRow(

@@ -43,7 +43,7 @@ RU = {
     "X_BMU_T_MAX_ID": "Датчик макс. температуры",
     "X_BMU_T_MIN": "Мин. температура батареи",
     "X_BMU_T_MIN_ID": "Датчик мин. температуры",
-    "X_BMU_I": "Ток батареи",
+    "X_BMU_I": "Ток батареи (+ заряд / − разряд)",
     "X_ENG_RPM": "Обороты ДВС",
     "X_ENG_ECT": "Температура ОЖ двигателя",
     "X_VSS": "Скорость",
@@ -204,6 +204,43 @@ for i, h in enumerate(["61E", "62E", "63E", "64E", "65E", "66E", "67E", "68E", "
     ECU_NAMES[h] = f"CMU {i} — модуль батареи"
 
 
+# Signals that real data from a 2017 car showed to be wrong or meaningless (diagnostics file, Dec 2026).
+BLACKLIST = {
+    "OPHEV_BMU_DIFF_LIMIT_V",   # 6 mV while the real spread was 11 mV with no error: not a limit
+    "OPHEV_BMU_FAN_DUTY",       # always 100 (also in a forum sample from another car)
+    "OPHEV_FMOT_IGBT3_T",       # 120 °C with all other inverter sensors at 7 °C
+    "OPHEV_FMOT_COIL_W_T",      # raw 0 (-40 °C)
+    "OPHEV_TP_SPARE", "OPHEV_TT_SPARE",  # no sensor in the spare wheel
+}
+
+# BMU 21 02 returns 12 slots per CMU (8 cells + 4 empty FF FE), 12 CMU positions; CMU 6 does not exist.
+# BMU 21 03 returns 6 slots per CMU (5 temperature sensors + 1 empty). The min/max ids in 21 01 are
+# 0-based slot numbers of these lists. Verified on real 2017 data.
+CELL_MODULES = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10]
+
+
+def bmu_cells():
+    sigs = []
+    for rank, mi in enumerate(CELL_MODULES):
+        for p in range(8):
+            n = rank * 8 + p + 1
+            slot = mi * 12 + p
+            sigs.append({"id": "OPHEV_BMU_CELL_%02d_V" % n, "name": "Ячейка %d" % n, "group": "cells",
+                         "bix": slot * 16, "len": 16, "div": 1000, "unit": "volts"})
+    return sigs
+
+
+def bmu_temps():
+    sigs = []
+    for rank, mi in enumerate(CELL_MODULES):
+        for p in range(5):
+            n = rank * 5 + p + 1
+            slot = mi * 6 + p
+            sigs.append({"id": "X_BMU_TEMP_%02d" % n, "name": "Модуль %d, датчик %d" % (rank + 1, p + 1),
+                         "group": "cells", "bix": slot * 8, "len": 8, "add": -40, "unit": "celsius", "beta": True})
+    return sigs
+
+
 def applies(cmd):
     f = cmd.get("filter")
     if f is None:
@@ -228,7 +265,15 @@ def main():
                     continue
             ((svc, pid),) = c["cmd"].items()
             sigs = []
+            if c["hdr"] == "761" and svc == "21" and pid == "02":
+                out.append({"hdr": "761", "rax": "762", "svc": "21", "pid": "02", "freq": 2.0, "src": "obdb+fix",
+                            "signals": bmu_cells()})
+                out.append({"hdr": "761", "rax": "762", "svc": "21", "pid": "03", "freq": 5.0, "src": "real-data",
+                            "signals": bmu_temps()})
+                continue
             for s in c["signals"]:
+                if s["id"] in BLACKLIST:
+                    continue
                 fmt = dict(s["fmt"])
                 sid = s["id"]
                 name = s.get("name", sid)
@@ -272,6 +317,8 @@ def main():
                         sig[k] = fmt[k]
                 if fmt.get("blsb"):
                     sig["le"] = True
+                if fmt.get("signed"):
+                    sig["signed"] = True
                 if s.get("beta"):
                     sig["beta"] = True
                 sigs.append(sig)
