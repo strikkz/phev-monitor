@@ -113,18 +113,21 @@ class DecodingTest {
         assertEquals(v21.getValue("X_BMU_T_MIN"), temps.min(), 0.0)
         val maxSensor = PackMap.sensorFromBmuId(v21.getValue("X_BMU_T_MAX_ID").toInt())!!
         assertEquals(v21.getValue("X_BMU_T_MAX"), temps[maxSensor - 1], 0.0)
-        // 01 A4 = 4.20 A; remaining charge rose 15.5 -> 15.6 Ah in about 1.5 min, i.e. ~4 A of charging
-        assertEquals(4.2, v21.getValue("X_BMU_I"), 0.001)
+        // 01 A4 = 420 -> +20 A: the engine was charging the battery (forum: amps = raw - 400)
+        assertEquals(20.0, v21.getValue("X_BMU_I"), 0.001)
         assertEquals(36.6, v21.getValue("OPHEV_BMU_CAP"), 0.001)
         assertEquals(316.9, v21.getValue("X_BMU_PACK_V"), 0.001)
     }
 
     @Test
-    fun signedValues() {
+    fun currentSignFromRealTrip() {
+        // Trip log 10 Dec 2026, EV mode: hard acceleration 0x0148 at 303.3 V, regeneration 0x01D0 at 320 V
         val s = db.signalsById.getValue("X_BMU_I")
         val data = MutableList(20) { 0 }
-        data[14] = 0xFF; data[15] = 0x38 // -200 -> -2.00 A
-        assertEquals(-2.0, s.decode(data)!!, 0.0001)
+        data[14] = 0x01; data[15] = 0x48
+        assertEquals(-72.0, s.decode(data)!!, 0.0001)   // discharge is negative
+        data[15] = 0xD0
+        assertEquals(64.0, s.decode(data)!!, 0.0001)    // regeneration is positive
     }
 
     @Test

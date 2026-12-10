@@ -1480,9 +1480,7 @@
      "bix": 112,
      "len": 16,
      "unit": "amps",
-     "div": 100,
-     "signed": true,
-     "beta": true
+     "add": -400
     }
    ]
   },

@@ -83,7 +83,7 @@ fun BatteryScreen(session: CarSession, prefs: Prefs) {
             SignalRow(db, v, "X_BMU_SOC_DISP", "Заряд для дисплея")
             SignalRow(db, v, "X_BMU_PACK_V")
             SignalRow(db, v, "X_BMU_I", "Ток (+ заряд / − разряд)")
-            ValueRow("Мощность (+ заряд / − разряд)", fmt(power, 2, " кВт"), beta = true)
+            ValueRow("Мощность (+ заряд / − разряд)", fmt(power, 1, " кВт"))
         }
 
         SectionCard("Ячейки (номера 1–80, как на вкладке «Ячейки»)") {
@@ -196,7 +196,7 @@ fun CellsScreen(session: CarSession) {
             }
         }
         SectionCard("Напряжения модулей (CMU)") {
-            (1..11).forEach { i -> SignalRow(session.db, v, "OPHEV_CMU_${i}_V") }
+            ((1..5) + (7..11)).forEachIndexed { m, i -> SignalRow(session.db, v, "OPHEV_CMU_${i}_V", "Модуль ${m + 1} (CMU $i)") }
         }
         Hint("Синим — самая слабая ячейка, красным — самая сильная. Модули М1–М10 соответствуют блокам CMU 1–5 и 7–11 (CMU 6 в этой батарее нет).")
         Spacer(Modifier.height(16.dp))

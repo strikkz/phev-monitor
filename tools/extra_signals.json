@@ -11,7 +11,7 @@
         {"id": "X_BMU_T_MAX_ID", "name": "Max temperature sensor", "beta": true, "fmt": {"bix": 88, "len": 8, "unit": "scalar"}},
         {"id": "X_BMU_T_MIN", "name": "Min battery temperature", "beta": true, "fmt": {"bix": 96, "len": 8, "add": -40, "unit": "celsius"}},
         {"id": "X_BMU_T_MIN_ID", "name": "Min temperature sensor", "beta": true, "fmt": {"bix": 104, "len": 8, "unit": "scalar"}},
-        {"id": "X_BMU_I", "name": "Battery current", "beta": true, "fmt": {"bix": 112, "len": 16, "div": 100, "signed": true, "unit": "amps"}}
+        {"id": "X_BMU_I", "name": "Battery current", "fmt": {"bix": 112, "len": 16, "add": -400, "unit": "amps"}}
       ]
     },
     {
