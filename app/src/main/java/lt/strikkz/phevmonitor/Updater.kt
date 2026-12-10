@@ -88,7 +88,8 @@ object Updater {
                 .firstOrNull { it.optString("name").endsWith(".apk") }
                 ?.optString("browser_download_url") ?: continue
             val name = r.optString("name").ifBlank { r.optString("tag_name") }
-            newer += code to Update(code, name, apk, listOf(Change(name, r.optString("body").trim())))
+            val body = if (r.isNull("body")) "" else r.optString("body").trim()
+            newer += code to Update(code, name, apk, listOf(Change(name, body)))
         }
         if (newer.isEmpty()) return null
         val sorted = newer.sortedByDescending { it.first }
