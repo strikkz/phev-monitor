@@ -1,0 +1,314 @@
+package lt.strikkz.phevmonitor.ui
+
+import android.content.Intent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.launch
+import lt.strikkz.phevmonitor.BuildConfig
+import lt.strikkz.phevmonitor.Prefs
+import lt.strikkz.phevmonitor.data.CarSession
+import lt.strikkz.phevmonitor.obd.SafetyGuard
+import java.io.File
+
+@Composable
+fun MoreScreen(open: (Page) -> Unit) {
+    val entries = listOf(
+        Page.Connect to "Адаптер OBD2: Bluetooth, BLE или Wi‑Fi",
+        Page.AllParams to "Все ~300 параметров по группам",
+        Page.Log to "Запись выбранных параметров в CSV",
+        Page.Explorer to "Опрос блока по всем адресам чтения — для поиска новых данных",
+        Page.Console to "Ручные запросы (только чтение) и журнал обмена",
+        Page.Settings to "Номинальная ёмкость, экран",
+        Page.About to "Источники данных и безопасность",
+    )
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(entries) { (page, sub) ->
+            SectionCard(modifier = Modifier.clickable { open(page) }) {
+                Text(page.title, style = MaterialTheme.typography.titleMedium)
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = Muted)
+            }
+        }
+    }
+}
+
+@Composable
+fun AllParamsScreen(session: CarSession) {
+    var group by remember { mutableStateOf("battery") }
+    val titles = linkedMapOf("battery" to "Батарея", "cells" to "Ячейки") + GROUP_TITLES
+    Column(Modifier.fillMaxSize()) {
+        LazyRow(Modifier.padding(horizontal = 8.dp)) {
+            items(titles.keys.toList()) { g ->
+                FilterChip(selected = g == group, onClick = { group = g }, label = { Text(titles[g] ?: g) },
+                    modifier = Modifier.padding(horizontal = 4.dp))
+            }
+        }
+        GroupList(session, group)
+    }
+}
+
+private val LOG_PRESETS = linkedMapOf(
+    "Батарея" to listOf("X_BMU_SOC", "X_BMU_SOC_DISP", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_BMU_CAP", "OPHEV_BMU_REM_CAP",
+        "OPHEV_BMU_CELL_MAX_V", "OPHEV_BMU_CELL_MIN_V", "OPHEV_BMU_CELL_DIFF_V", "X_BMU_T_MAX", "X_BMU_T_MIN",
+        "OPHEV_BMU_FAN_DUTY", "OPHEV_BMU_MAX_IN_P", "OPHEV_BMU_MAX_OUT_P"),
+    "Привод" to listOf("X_VSS", "X_ENG_RPM", "X_BMU_SOC", "X_BMU_PACK_V", "X_BMU_I", "OPHEV_FMOT_COIL_MAX_T",
+        "OPHEV_FMOT_IGBT_MAX_T", "OPHEV_FMOT_COOLANT_T", "OPHEV_RMOT_COOLANT_T", "X_ENG_ECT", "OPHEV_EV_SEL_B"),
+    "Климат зимой" to listOf("X_BMU_SOC", "OPHEV_AC_INTERIOR_T", "OPHEV_AC_AAT", "OPHEV_AC_HEATER_STEP",
+        "OPHEV_AC_HEATER_P", "OPHEV_AC_HV_I", "OPHEV_AC_HV_V", "X_ENG_ECT", "X_ENG_RPM"),
+)
+
+@Composable
+fun LogScreen(session: CarSession) {
+    val ctx = LocalContext.current
+    val file by session.logging.collectAsState()
+    var preset by remember { mutableStateOf(LOG_PRESETS.keys.first()) }
+    var refresh by remember { mutableIntStateOf(0) }
+    val files = remember(file, refresh) { session.logFiles() }
+
+    fun share(f: File) {
+        val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        ctx.startActivity(Intent.createChooser(send, f.name))
+    }
+
+    LazyColumn(Modifier.fillMaxSize()) {
+        item {
+            SectionCard("Новая запись") {
+                Text("Значения пишутся раз в секунду в файл CSV (открывается в Excel).")
+                Spacer(Modifier.height(8.dp))
+                Row {
+                    LOG_PRESETS.keys.forEach { k ->
+                        FilterChip(selected = preset == k, onClick = { preset = k }, label = { Text(k) },
+                            enabled = file == null, modifier = Modifier.padding(end = 6.dp))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                if (file == null) {
+                    Button(onClick = { session.startLog(LOG_PRESETS.getValue(preset)) }) { Text("Начать запись") }
+                } else {
+                    Text("Идёт запись: ${file?.name}", color = Accent)
+                    Spacer(Modifier.height(6.dp))
+                    Button(onClick = { session.stopLog(); refresh++ }) { Text("Остановить") }
+                }
+                Spacer(Modifier.height(6.dp))
+                Text("Держите экран включённым: в этой версии запись идёт, пока приложение открыто.",
+                    style = MaterialTheme.typography.bodySmall, color = Muted)
+            }
+        }
+        items(files) { f ->
+            SectionCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(f.name)
+                        Text("%.1f КБ".format(f.length() / 1024.0), style = MaterialTheme.typography.bodySmall, color = Muted)
+                    }
+                    OutlinedButton(onClick = { share(f) }) { Text("Отправить") }
+                    Spacer(Modifier.width(6.dp))
+                    OutlinedButton(enabled = f != file, onClick = { f.delete(); refresh++ }) { Text("Удалить") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ExplorerScreen(session: CarSession) {
+    PollGroups(session)
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val ecus = session.db.ecus
+    var selected by remember { mutableStateOf(ecus.firstOrNull { it.hdr == "761" } ?: ecus.first()) }
+    var running by remember { mutableStateOf(false) }
+    var progress by remember { mutableIntStateOf(0) }
+    var hits by remember { mutableStateOf<List<CarSession.ScanHit>>(emptyList()) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    LazyColumn(Modifier.fillMaxSize()) {
+        item {
+            SectionCard("Блок") {
+                LazyRow {
+                    items(ecus) { e ->
+                        FilterChip(selected = e == selected, enabled = !running, onClick = { selected = e },
+                            label = { Text("${e.hdr} ${e.name}") }, modifier = Modifier.padding(end = 6.dp))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Приложение отправит блоку 255 запросов чтения (21 01 … 21 FF) и покажет, на какие он ответил. " +
+                        "Это занимает 1–5 минут. Опрос автомобиля в это время на паузе.",
+                    style = MaterialTheme.typography.bodySmall, color = Muted
+                )
+                Spacer(Modifier.height(8.dp))
+                Row {
+                    Button(enabled = !running, onClick = {
+                        running = true; error = null; hits = emptyList()
+                        scope.launch {
+                            try {
+                                hits = session.scanEcu(selected.hdr, selected.rax) { progress = it }
+                            } catch (e: Exception) {
+                                error = e.message
+                            }
+                            running = false
+                        }
+                    }) { Text("Сканировать") }
+                    Spacer(Modifier.width(8.dp))
+                    OutlinedButton(enabled = hits.isNotEmpty(), onClick = {
+                        val text = "Outlander PHEV, блок ${selected.hdr}/${selected.rax} (${selected.name})\n" +
+                            hits.joinToString("\n") { "${it.request}: ${it.hex}" }
+                        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text)
+                        }, "Результаты"))
+                    }) { Text("Отправить") }
+                }
+                if (running) {
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(progress = { progress / 255f }, modifier = Modifier.fillMaxWidth())
+                    Text("21 %02X".format(progress), style = MaterialTheme.typography.bodySmall, color = Muted)
+                }
+                error?.let { Text(it, color = Bad) }
+            }
+        }
+        items(hits) { h ->
+            SectionCard(h.request) {
+                SelectionContainer {
+                    Text(h.hex, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ConsoleScreen(session: CarSession) {
+    val scope = rememberCoroutineScope()
+    val log by session.console.collectAsState()
+    var hdr by remember { mutableStateOf("761") }
+    var rax by remember { mutableStateOf("762") }
+    var req by remember { mutableStateOf("2101") }
+    var answer by remember { mutableStateOf("") }
+    val allowed = SafetyGuard.isAllowed(req)
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        SectionCard("Запрос") {
+            Row {
+                OutlinedTextField(hdr, { hdr = it.uppercase().take(3) }, label = { Text("Блок") },
+                    singleLine = true, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(6.dp))
+                OutlinedTextField(rax, { rax = it.uppercase().take(3) }, label = { Text("Ответ") },
+                    singleLine = true, modifier = Modifier.weight(1f))
+            }
+            OutlinedTextField(req, { req = it.uppercase().replace(" ", "").take(8) }, label = { Text("Запрос (HEX)") },
+                singleLine = true, modifier = Modifier.fillMaxWidth(), isError = !allowed)
+            if (!allowed) Text("Разрешены только запросы чтения: 01, 02, 03, 07, 09, 0A, 18, 1A, 21, 22.", color = Bad,
+                style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(8.dp))
+            Button(enabled = allowed && hdr.length == 3 && rax.length == 3, onClick = {
+                scope.launch {
+                    answer = try { session.manualRequest(hdr, rax, req) } catch (e: Exception) { "Ошибка: ${e.message}" }
+                }
+            }) { Text("Отправить") }
+            if (answer.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                SelectionContainer { Text(answer, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+        SectionCard("Журнал обмена") {
+            SelectionContainer {
+                Text(log.takeLast(60).joinToString("\n"), fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall, color = Muted)
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsScreen(prefs: Prefs, onKeepScreenOn: (Boolean) -> Unit) {
+    var nominal by remember { mutableStateOf(prefs.nominalAh) }
+    var keepOn by remember { mutableStateOf(prefs.keepScreenOn) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        SectionCard("Номинальная ёмкость для SoH") {
+            Row {
+                listOf(40f to "40 А·ч", 38f to "38 А·ч", 46f to "46 А·ч").forEach { (ah, label) ->
+                    FilterChip(selected = nominal == ah, onClick = { nominal = ah; prefs.nominalAh = ah },
+                        label = { Text(label) }, modifier = Modifier.padding(end = 6.dp))
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "40 А·ч — номинал Mitsubishi для батареи 12 кВт·ч (2014–2018). 38 А·ч использует PHEV Watchdog, " +
+                    "поэтому его SoH выше. 46 А·ч — для батареи 13,8 кВт·ч (2019+).",
+                style = MaterialTheme.typography.bodySmall, color = Muted
+            )
+        }
+        SectionCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Не гасить экран", modifier = Modifier.weight(1f))
+                Switch(checked = keepOn, onCheckedChange = { keepOn = it; prefs.keepScreenOn = it; onKeepScreenOn(it) })
+            }
+        }
+    }
+}
+
+@Composable
+fun AboutScreen() {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        SectionCard("PHEV Monitor ${BuildConfig.VERSION_NAME}") {
+            Text("Диагностика Mitsubishi Outlander PHEV первого поколения (2014–2021) через адаптер ELM327.")
+        }
+        SectionCard("Безопасность") {
+            Text(
+                "Каждая команда проходит через фильтр: в машину уходят только запросы чтения. Запись, кодирование, " +
+                    "сброс блоков, смена сессий, тесты исполнительных механизмов и стирание ошибок заблокированы в коде."
+            )
+        }
+        SectionCard("Источники данных") {
+            Text(
+                "• OBDb — Mitsubishi Outlander PHEV signal set, лицензия CC BY-SA 4.0 (github.com/OBDb/Mitsubishi-Outlander-PHEV).\n" +
+                    "• Исследования участников форума myoutlanderphev.com (anko и др.): SoC, напряжение батареи, температуры, DBCAM.\n" +
+                    "• ScanGauge X-Gauge: адреса и позиции байтов для BMU."
+            )
+        }
+    }
+}

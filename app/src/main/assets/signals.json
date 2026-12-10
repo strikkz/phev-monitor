@@ -1,0 +1,3707 @@
+{
+ "about": "Outlander PHEV (1st gen) signals. Based on OBDb (CC BY-SA 4.0, github.com/OBDb/Mitsubishi-Outlander-PHEV) and myoutlanderphev.com forum research.",
+ "modelYear": 2017,
+ "ecus": [
+  {
+   "hdr": "600",
+   "rax": "500",
+   "name": "KOS / TPMS"
+  },
+  {
+   "hdr": "61E",
+   "rax": "61F",
+   "name": "CMU 1 — модуль батареи"
+  },
+  {
+   "hdr": "62E",
+   "rax": "62F",
+   "name": "CMU 2 — модуль батареи"
+  },
+  {
+   "hdr": "63E",
+   "rax": "63F",
+   "name": "CMU 3 — модуль батареи"
+  },
+  {
+   "hdr": "64E",
+   "rax": "64F",
+   "name": "CMU 4 — модуль батареи"
+  },
+  {
+   "hdr": "65E",
+   "rax": "65F",
+   "name": "CMU 5 — модуль батареи"
+  },
+  {
+   "hdr": "66E",
+   "rax": "66F",
+   "name": "CMU 6 — модуль батареи"
+  },
+  {
+   "hdr": "67E",
+   "rax": "67F",
+   "name": "CMU 7 — модуль батареи"
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "name": "Климат (A/C)"
+  },
+  {
+   "hdr": "68E",
+   "rax": "68F",
+   "name": "CMU 8 — модуль батареи"
+  },
+  {
+   "hdr": "69E",
+   "rax": "69F",
+   "name": "CMU 9 — модуль батареи"
+  },
+  {
+   "hdr": "6A0",
+   "rax": "514",
+   "name": "Панель приборов"
+  },
+  {
+   "hdr": "6AE",
+   "rax": "6AF",
+   "name": "CMU 10 — модуль батареи"
+  },
+  {
+   "hdr": "6BE",
+   "rax": "6BF",
+   "name": "CMU 11 — модуль батареи"
+  },
+  {
+   "hdr": "718",
+   "rax": "719",
+   "name": "Адаптивный круиз"
+  },
+  {
+   "hdr": "71A",
+   "rax": "71B",
+   "name": "LDW"
+  },
+  {
+   "hdr": "724",
+   "rax": "725",
+   "name": "Электрокомпрессор"
+  },
+  {
+   "hdr": "73A",
+   "rax": "73B",
+   "name": "EV-блок"
+  },
+  {
+   "hdr": "753",
+   "rax": "754",
+   "name": "Задний мотор (RMCU)"
+  },
+  {
+   "hdr": "755",
+   "rax": "756",
+   "name": "Передний мотор (FMCU)"
+  },
+  {
+   "hdr": "761",
+   "rax": "762",
+   "name": "BMU — батарея"
+  },
+  {
+   "hdr": "765",
+   "rax": "766",
+   "name": "OBC — бортовое ЗУ"
+  },
+  {
+   "hdr": "784",
+   "rax": "785",
+   "name": "ABS/ASC"
+  },
+  {
+   "hdr": "796",
+   "rax": "797",
+   "name": "ЭУР"
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "name": "AWC (полный привод)"
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "name": "Двигатель (MPI)"
+  },
+  {
+   "hdr": "7E2",
+   "rax": "7EA",
+   "name": "PHEV-ECU"
+  }
+ ],
+ "commands": [
+  {
+   "hdr": "600",
+   "rax": "500",
+   "svc": "21",
+   "pid": "23",
+   "freq": 15.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_TP_FL",
+     "name": "Давление шины ПЛ",
+     "group": "tires",
+     "bix": 64,
+     "len": 8,
+     "unit": "psi",
+     "div": 5
+    },
+    {
+     "id": "OPHEV_TT_FL",
+     "name": "Температура шины ПЛ",
+     "group": "tires",
+     "bix": 72,
+     "len": 8,
+     "unit": "celsius",
+     "add": -50
+    }
+   ]
+  },
+  {
+   "hdr": "600",
+   "rax": "500",
+   "svc": "21",
+   "pid": "24",
+   "freq": 15.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_TP_RL",
+     "name": "Давление шины ЗЛ",
+     "group": "tires",
+     "bix": 64,
+     "len": 8,
+     "unit": "psi",
+     "div": 5
+    },
+    {
+     "id": "OPHEV_TT_RL",
+     "name": "Температура шины ЗЛ",
+     "group": "tires",
+     "bix": 72,
+     "len": 8,
+     "unit": "celsius",
+     "add": -50
+    }
+   ]
+  },
+  {
+   "hdr": "600",
+   "rax": "500",
+   "svc": "21",
+   "pid": "25",
+   "freq": 15.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_TP_RR",
+     "name": "Давление шины ЗП",
+     "group": "tires",
+     "bix": 64,
+     "len": 8,
+     "unit": "psi",
+     "div": 5
+    },
+    {
+     "id": "OPHEV_TT_RR",
+     "name": "Температура шины ЗП",
+     "group": "tires",
+     "bix": 72,
+     "len": 8,
+     "unit": "celsius",
+     "add": -50
+    }
+   ]
+  },
+  {
+   "hdr": "600",
+   "rax": "500",
+   "svc": "21",
+   "pid": "26",
+   "freq": 15.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_TP_FR",
+     "name": "Давление шины ПП",
+     "group": "tires",
+     "bix": 64,
+     "len": 8,
+     "unit": "psi",
+     "div": 5
+    },
+    {
+     "id": "OPHEV_TT_FR",
+     "name": "Температура шины ПП",
+     "group": "tires",
+     "bix": 72,
+     "len": 8,
+     "unit": "celsius",
+     "add": -50
+    }
+   ]
+  },
+  {
+   "hdr": "600",
+   "rax": "500",
+   "svc": "21",
+   "pid": "27",
+   "freq": 15.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_TP_SPARE",
+     "name": "Давление запасного колеса",
+     "group": "tires",
+     "bix": 64,
+     "len": 8,
+     "unit": "psi",
+     "div": 5
+    },
+    {
+     "id": "OPHEV_TT_SPARE",
+     "name": "Температура запасного колеса",
+     "group": "tires",
+     "bix": 72,
+     "len": 8,
+     "unit": "celsius",
+     "add": -50
+    }
+   ]
+  },
+  {
+   "hdr": "600",
+   "rax": "601",
+   "svc": "21",
+   "pid": "0D",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_KEYLESS_BUTTON",
+     "name": "Кнопка бесключевого доступа",
+     "group": "other",
+     "bix": 32,
+     "len": 8,
+     "unit": "scalar"
+    }
+   ]
+  },
+  {
+   "hdr": "61E",
+   "rax": "61F",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_1_V",
+     "name": "Модуль CMU 1",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "62E",
+   "rax": "62F",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_2_V",
+     "name": "Модуль CMU 2",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "63E",
+   "rax": "63F",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_3_V",
+     "name": "Модуль CMU 3",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "64E",
+   "rax": "64F",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_4_V",
+     "name": "Модуль CMU 4",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "65E",
+   "rax": "65F",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_5_V",
+     "name": "Модуль CMU 5",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "66E",
+   "rax": "66F",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_6_V",
+     "name": "Модуль CMU 6",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "67E",
+   "rax": "67F",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_7_V",
+     "name": "Модуль CMU 7",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "10",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_INTERIOR_T",
+     "name": "Температура в салоне",
+     "group": "climate",
+     "bix": 0,
+     "len": 8,
+     "unit": "celsius",
+     "div": 4,
+     "add": -16
+    },
+    {
+     "id": "OPHEV_AC_AIR_THERMO_SNS",
+     "name": "Датчик температуры воздуха",
+     "group": "climate",
+     "bix": 8,
+     "len": 8,
+     "unit": "celsius",
+     "div": 4,
+     "add": -16
+    },
+    {
+     "id": "OPHEV_AC_PRES",
+     "name": "Давление хладагента (датчик, В)",
+     "group": "climate",
+     "bix": 16,
+     "len": 8,
+     "unit": "unknown",
+     "mul": 3.3,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_AC_SOLAR_SNS",
+     "name": "Датчик солнца",
+     "group": "climate",
+     "bix": 24,
+     "len": 8,
+     "unit": "scalar",
+     "mul": 5.5,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_AC_ECT",
+     "name": "ОЖ двигателя (климат)",
+     "group": "climate",
+     "bix": 32,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "11",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_AAT",
+     "name": "Наружная температура (климат)",
+     "group": "climate",
+     "bix": 0,
+     "len": 8,
+     "unit": "celsius",
+     "div": 2,
+     "add": -40
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "13",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_RPM",
+     "name": "Обороты ДВС (климат)",
+     "group": "climate",
+     "bix": 8,
+     "len": 16,
+     "unit": "rpm"
+    },
+    {
+     "id": "OPHEV_AC_VSS",
+     "name": "Скорость (климат)",
+     "group": "climate",
+     "bix": 24,
+     "len": 16,
+     "unit": "kilometersPerHour"
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "22",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_OUTPUT_VSS_DR",
+     "name": "Скорость обдува, водитель",
+     "group": "climate",
+     "bix": 0,
+     "len": 8,
+     "unit": "scalar",
+     "div": 2
+    },
+    {
+     "id": "OPHEV_AC_OUTPUT_VSS_AS",
+     "name": "Скорость обдува, пассажир",
+     "group": "climate",
+     "bix": 8,
+     "len": 8,
+     "unit": "scalar",
+     "div": 2
+    },
+    {
+     "id": "OPHEV_AC_OUTPUT_MODE",
+     "name": "Режим обдува",
+     "group": "climate",
+     "bix": 16,
+     "len": 8,
+     "unit": "scalar"
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "23",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_SWITCH",
+     "name": "Кнопка A/C",
+     "group": "climate",
+     "bix": 6,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_AC_A_C_COMPRESSOR_DRIVE_REQUEST",
+     "name": "Запрос компрессора",
+     "group": "climate",
+     "bix": 7,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_AC_IDLE_UP_REQUEST",
+     "name": "Запрос повышения холостых",
+     "group": "climate",
+     "bix": 8,
+     "len": 8,
+     "unit": "rpm"
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "32",
+   "freq": 3600.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_LEAK_INDICATOR_20",
+     "name": "Индикатор утечки (20%)",
+     "group": "climate",
+     "bix": 5,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_AC_LEAK_INDICATOR",
+     "name": "Индикатор утечки хладагента",
+     "group": "climate",
+     "bix": 7,
+     "len": 1,
+     "unit": "offon"
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "34",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_DRIVER_T",
+     "name": "Уставка, водитель",
+     "group": "climate",
+     "bix": 0,
+     "len": 8,
+     "unit": "celsius",
+     "div": 2
+    },
+    {
+     "id": "OPHEV_AC_PASSENGER_T",
+     "name": "Уставка, пассажир",
+     "group": "climate",
+     "bix": 8,
+     "len": 8,
+     "unit": "celsius",
+     "div": 2
+    },
+    {
+     "id": "OPHEV_AC_DRIVER_T_CORR",
+     "name": "Уставка с коррекцией, водитель",
+     "group": "climate",
+     "bix": 16,
+     "len": 8,
+     "unit": "celsius",
+     "div": 2
+    },
+    {
+     "id": "OPHEV_AC_PASSENGER_T_CORR",
+     "name": "Уставка с коррекцией, пассажир",
+     "group": "climate",
+     "bix": 24,
+     "len": 8,
+     "unit": "celsius",
+     "div": 2
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "70",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_A_C_COMPRESSOR_DRIVE_FLAG",
+     "name": "Компрессор работает",
+     "group": "climate",
+     "bix": 7,
+     "len": 1,
+     "unit": "offon"
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "80",
+   "freq": 3600.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_SYSTEM_WORK_TIME",
+     "name": "Наработка системы климата",
+     "group": "climate",
+     "bix": 0,
+     "len": 24,
+     "unit": "scalar",
+     "mul": 5
+    },
+    {
+     "id": "OPHEV_AC_COMPRESSOR_ON_OFF_COUNT",
+     "name": "Включений компрессора",
+     "group": "climate",
+     "bix": 24,
+     "len": 24,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_AC_REAR_DEFOGGER_ON_OFF_COUNT",
+     "name": "Включений обогрева заднего стекла",
+     "group": "climate",
+     "bix": 48,
+     "len": 16,
+     "unit": "scalar"
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "81",
+   "freq": 3600.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_MAX_PRES",
+     "name": "Макс. давление (датчик, В)",
+     "group": "climate",
+     "bix": 96,
+     "len": 8,
+     "unit": "unknown",
+     "mul": 3.3,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_AC_CONDITIONER_WORK_TIME",
+     "name": "Наработка кондиционера",
+     "group": "climate",
+     "bix": 104,
+     "len": 24,
+     "unit": "scalar",
+     "mul": 5
+    },
+    {
+     "id": "OPHEV_AC_COMPRESSOR_WORK_TIME",
+     "name": "Наработка компрессора",
+     "group": "climate",
+     "bix": 128,
+     "len": 24,
+     "unit": "scalar",
+     "mul": 5
+    },
+    {
+     "id": "OPHEV_AC_RECIRCULATION_TIME",
+     "name": "Время рециркуляции",
+     "group": "climate",
+     "bix": 176,
+     "len": 16,
+     "unit": "minutes",
+     "mul": 5
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "511",
+   "svc": "21",
+   "pid": "83",
+   "freq": 3600.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_FAN_M1_WORK_TIME",
+     "name": "Наработка вентилятора M1",
+     "group": "climate",
+     "bix": 40,
+     "len": 24,
+     "unit": "scalar",
+     "mul": 5
+    },
+    {
+     "id": "OPHEV_AC_FAN_M2_WORK_TIME",
+     "name": "Наработка вентилятора M2",
+     "group": "climate",
+     "bix": 64,
+     "len": 24,
+     "unit": "scalar",
+     "mul": 5
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "689",
+   "svc": "21",
+   "pid": "15",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_HV_I",
+     "name": "Ток климата (высоковольтный)",
+     "group": "climate",
+     "bix": 8,
+     "len": 16,
+     "unit": "amps",
+     "div": 100,
+     "add": -327
+    },
+    {
+     "id": "OPHEV_AC_HV_V",
+     "name": "Напряжение климата (высоковольтное)",
+     "group": "climate",
+     "bix": 24,
+     "len": 16,
+     "unit": "volts",
+     "div": 10
+    }
+   ]
+  },
+  {
+   "hdr": "688",
+   "rax": "689",
+   "svc": "21",
+   "pid": "25",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_HEATER_STEP",
+     "name": "Ступень электронагревателя",
+     "group": "climate",
+     "bix": 0,
+     "len": 8,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_AC_HEATER_P",
+     "name": "Мощность электронагревателя",
+     "group": "climate",
+     "bix": 8,
+     "len": 8,
+     "unit": "watts",
+     "mul": 40
+    }
+   ]
+  },
+  {
+   "hdr": "68E",
+   "rax": "68F",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_8_V",
+     "name": "Модуль CMU 8",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "69E",
+   "rax": "69F",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_9_V",
+     "name": "Модуль CMU 9",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "6A0",
+   "rax": "514",
+   "svc": "21",
+   "pid": "A3",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_FLI",
+     "name": "Уровень топлива (панель)",
+     "group": "engine",
+     "bix": 16,
+     "len": 8,
+     "unit": "percent",
+     "add": -16
+    }
+   ]
+  },
+  {
+   "hdr": "6A0",
+   "rax": "514",
+   "svc": "21",
+   "pid": "AD",
+   "freq": 30.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_ODO",
+     "name": "Пробег",
+     "group": "body",
+     "bix": 0,
+     "len": 24,
+     "unit": "kilometers",
+     "le": true
+    }
+   ]
+  },
+  {
+   "hdr": "6A0",
+   "rax": "514",
+   "svc": "21",
+   "pid": "AF",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_DASHBOARD_V",
+     "name": "Напряжение панели приборов",
+     "group": "body",
+     "bix": 0,
+     "len": 8,
+     "unit": "volts",
+     "div": 10
+    }
+   ]
+  },
+  {
+   "hdr": "6A0",
+   "rax": "514",
+   "svc": "21",
+   "pid": "BC",
+   "freq": 30.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MILEAGE_BEFORE_SERVICING",
+     "name": "До ТО, км",
+     "group": "body",
+     "bix": 0,
+     "len": 8,
+     "unit": "kilometers",
+     "mul": 100
+    },
+    {
+     "id": "OPHEV_PERIOD_BEFORE_SERVICING_MONTHS",
+     "name": "До ТО, месяцев",
+     "group": "body",
+     "bix": 32,
+     "len": 8,
+     "unit": "scalar"
+    }
+   ]
+  },
+  {
+   "hdr": "6AE",
+   "rax": "6AF",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_10_V",
+     "name": "Модуль CMU 10",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "6BE",
+   "rax": "6BF",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_CMU_11_V",
+     "name": "Модуль CMU 11",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "718",
+   "rax": "719",
+   "svc": "21",
+   "pid": "01",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_ACC_TARGETS",
+     "name": "Цели адаптивного круиза",
+     "group": "other",
+     "bix": 64,
+     "len": 8,
+     "unit": "scalar"
+    }
+   ]
+  },
+  {
+   "hdr": "71A",
+   "rax": "71B",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_LDW_SUPPLY_V",
+     "name": "Питание LDW",
+     "group": "body",
+     "bix": 0,
+     "len": 8,
+     "unit": "volts",
+     "div": 100
+    }
+   ]
+  },
+  {
+   "hdr": "724",
+   "rax": "725",
+   "svc": "21",
+   "pid": "12",
+   "freq": 30.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_COMP_ODO",
+     "name": "Пробег электрокомпрессора",
+     "group": "climate",
+     "bix": 0,
+     "len": 24,
+     "unit": "kilometers",
+     "div": 10
+    }
+   ]
+  },
+  {
+   "hdr": "73A",
+   "rax": "73B",
+   "svc": "21",
+   "pid": "01",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_EV_SUPPLY_V",
+     "name": "Питание блока EV",
+     "group": "battery",
+     "bix": 0,
+     "len": 16,
+     "unit": "scalar",
+     "div": 100
+    },
+    {
+     "id": "OPHEV_EV_IG1_V",
+     "name": "Питание блока EV (IG1)",
+     "group": "battery",
+     "bix": 16,
+     "len": 16,
+     "unit": "scalar",
+     "div": 100
+    }
+   ]
+  },
+  {
+   "hdr": "753",
+   "rax": "754",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_RMOT_COOLANT_T",
+     "name": "ОЖ заднего мотора/инвертора",
+     "group": "drive",
+     "bix": 32,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    }
+   ]
+  },
+  {
+   "hdr": "753",
+   "rax": "754",
+   "svc": "21",
+   "pid": "02",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_RMOT_CAP_V",
+     "name": "Напряжение конденсатора заднего инвертора",
+     "group": "drive",
+     "bix": 32,
+     "len": 16,
+     "unit": "volts"
+    }
+   ]
+  },
+  {
+   "hdr": "755",
+   "rax": "756",
+   "svc": "21",
+   "pid": "01",
+   "freq": 5.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_FMOT_COOLANT_T",
+     "name": "ОЖ переднего мотора/инвертора",
+     "group": "drive",
+     "bix": 32,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    }
+   ]
+  },
+  {
+   "hdr": "755",
+   "rax": "756",
+   "svc": "21",
+   "pid": "02",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_FMOT_CAP_V",
+     "name": "Напряжение конденсатора переднего инвертора",
+     "group": "drive",
+     "bix": 32,
+     "len": 16,
+     "unit": "volts"
+    },
+    {
+     "id": "OPHEV_FMOT_COIL_MAX_T",
+     "name": "Обмотка переднего мотора, макс.",
+     "group": "drive",
+     "bix": 64,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_FMOT_IGBT_MAX_T",
+     "name": "Транзисторы переднего инвертора, макс.",
+     "group": "drive",
+     "bix": 72,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_FMOT_CPU_T",
+     "name": "Процессор переднего инвертора",
+     "group": "drive",
+     "bix": 80,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_FMOT_IGBT_EST_T",
+     "name": "Транзисторы переднего инвертора, расч.",
+     "group": "drive",
+     "bix": 88,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_FMOT_CAP_T",
+     "name": "Конденсатор переднего инвертора",
+     "group": "drive",
+     "bix": 96,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_FMOT_IGBT1_T",
+     "name": "Транзистор 1 переднего инвертора",
+     "group": "drive",
+     "bix": 176,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_FMOT_IGBT2_T",
+     "name": "Транзистор 2 переднего инвертора",
+     "group": "drive",
+     "bix": 184,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_FMOT_COIL_U_T",
+     "name": "Обмотка U переднего мотора",
+     "group": "drive",
+     "bix": 192,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_FMOT_COIL_W_T",
+     "name": "Обмотка W переднего мотора",
+     "group": "drive",
+     "bix": 200,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_FMOT_COOLANT_REQ",
+     "name": "Запрос потока ОЖ (перед. мотор)",
+     "group": "drive",
+     "bix": 208,
+     "len": 8,
+     "unit": "liters"
+    },
+    {
+     "id": "OPHEV_FMOT_CPU_TIME",
+     "name": "Наработка процессора перед. инвертора",
+     "group": "drive",
+     "bix": 216,
+     "len": 16,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_FMOT_SW_VER",
+     "name": "Версия ПО перед. мотора",
+     "group": "drive",
+     "bix": 232,
+     "len": 8,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_FMOT_IGBT3_T",
+     "name": "Транзистор 3 переднего инвертора",
+     "group": "drive",
+     "bix": 240,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    }
+   ]
+  },
+  {
+   "hdr": "761",
+   "rax": "762",
+   "svc": "21",
+   "pid": "01",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_BMU_CELL_MAX_V",
+     "name": "Макс. напряжение ячейки",
+     "group": "battery",
+     "bix": 16,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_MAX_ID",
+     "name": "Ячейка с макс. напряжением",
+     "group": "battery",
+     "bix": 32,
+     "len": 8,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_BMU_CELL_MIN_V",
+     "name": "Мин. напряжение ячейки",
+     "group": "battery",
+     "bix": 40,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_MIN_ID",
+     "name": "Ячейка с мин. напряжением",
+     "group": "battery",
+     "bix": 56,
+     "len": 8,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_BMU_RES_MAX",
+     "name": "Макс. внутр. сопротивление ячейки",
+     "group": "battery",
+     "bix": 200,
+     "len": 8,
+     "unit": "megaohms",
+     "div": 10
+    },
+    {
+     "id": "OPHEV_BMU_RES_MIN",
+     "name": "Мин. внутр. сопротивление ячейки",
+     "group": "battery",
+     "bix": 208,
+     "len": 8,
+     "unit": "megaohms",
+     "div": 10
+    },
+    {
+     "id": "OPHEV_BMU_CAP",
+     "name": "Ёмкость батареи",
+     "group": "battery",
+     "bix": 216,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "OPHEV_BMU_REM_CAP",
+     "name": "Остаток заряда",
+     "group": "battery",
+     "bix": 232,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "OPHEV_BMU_MAX_IN_P",
+     "name": "Макс. мощность заряда",
+     "group": "battery",
+     "bix": 248,
+     "len": 8,
+     "unit": "kilowatts",
+     "div": 4
+    },
+    {
+     "id": "OPHEV_BMU_MAX_OUT_P",
+     "name": "Макс. мощность отдачи",
+     "group": "battery",
+     "bix": 256,
+     "len": 8,
+     "unit": "kilowatts",
+     "div": 4
+    },
+    {
+     "id": "OPHEV_BMU_CELL_DIFF_V",
+     "name": "Разброс напряжений ячеек",
+     "group": "battery",
+     "bix": 264,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_TGT_V",
+     "name": "Целевое напряжение ячейки",
+     "group": "battery",
+     "bix": 280,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_OR_SUPPLY_V",
+     "name": "Питание BMU (OR)",
+     "group": "battery",
+     "bix": 296,
+     "len": 8,
+     "unit": "volts",
+     "div": 10
+    },
+    {
+     "id": "OPHEV_BMU_IGCT_SUPPLY_V",
+     "name": "Питание BMU (зажигание)",
+     "group": "battery",
+     "bix": 304,
+     "len": 8,
+     "unit": "volts",
+     "div": 10
+    },
+    {
+     "id": "OPHEV_BMU_FAN_DUTY",
+     "name": "Вентилятор охлаждения батареи",
+     "group": "battery",
+     "bix": 312,
+     "len": 8,
+     "unit": "percent"
+    },
+    {
+     "id": "OPHEV_BMU_CELL_AVG_V",
+     "name": "Среднее напряжение ячейки",
+     "group": "battery",
+     "bix": 384,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_DIFF_LIMIT_V",
+     "name": "Порог ошибки разброса",
+     "group": "battery",
+     "bix": 400,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_RES_DIFF_MAX",
+     "name": "Макс. разница сопротивлений",
+     "group": "battery",
+     "bix": 416,
+     "len": 8,
+     "unit": "megaohms",
+     "div": 10
+    },
+    {
+     "id": "X_BMU_SOC",
+     "name": "Заряд (SoC) по BMU",
+     "group": "battery",
+     "bix": 0,
+     "len": 8,
+     "unit": "percent",
+     "div": 2,
+     "add": -5
+    },
+    {
+     "id": "X_BMU_SOC_DISP",
+     "name": "Заряд (SoC) для дисплея",
+     "group": "battery",
+     "bix": 8,
+     "len": 8,
+     "unit": "percent",
+     "div": 2,
+     "add": -5
+    },
+    {
+     "id": "X_BMU_PACK_V",
+     "name": "Напряжение батареи",
+     "group": "battery",
+     "bix": 64,
+     "len": 16,
+     "unit": "volts",
+     "div": 10
+    },
+    {
+     "id": "X_BMU_T_MAX",
+     "name": "Макс. температура батареи",
+     "group": "battery",
+     "bix": 80,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40,
+     "beta": true
+    },
+    {
+     "id": "X_BMU_T_MAX_ID",
+     "name": "Датчик макс. температуры",
+     "group": "battery",
+     "bix": 88,
+     "len": 8,
+     "unit": "scalar",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_T_MIN",
+     "name": "Мин. температура батареи",
+     "group": "battery",
+     "bix": 96,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40,
+     "beta": true
+    },
+    {
+     "id": "X_BMU_T_MIN_ID",
+     "name": "Датчик мин. температуры",
+     "group": "battery",
+     "bix": 104,
+     "len": 8,
+     "unit": "scalar",
+     "beta": true
+    },
+    {
+     "id": "X_BMU_I",
+     "name": "Ток батареи",
+     "group": "battery",
+     "bix": 112,
+     "len": 16,
+     "unit": "amps",
+     "add": -350,
+     "beta": true
+    }
+   ]
+  },
+  {
+   "hdr": "761",
+   "rax": "762",
+   "svc": "21",
+   "pid": "02",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_BMU_CELL_01_V",
+     "name": "Ячейка 1",
+     "group": "cells",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_02_V",
+     "name": "Ячейка 2",
+     "group": "cells",
+     "bix": 16,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_03_V",
+     "name": "Ячейка 3",
+     "group": "cells",
+     "bix": 32,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_04_V",
+     "name": "Ячейка 4",
+     "group": "cells",
+     "bix": 48,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_05_V",
+     "name": "Ячейка 5",
+     "group": "cells",
+     "bix": 64,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_06_V",
+     "name": "Ячейка 6",
+     "group": "cells",
+     "bix": 80,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_07_V",
+     "name": "Ячейка 7",
+     "group": "cells",
+     "bix": 96,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_08_V",
+     "name": "Ячейка 8",
+     "group": "cells",
+     "bix": 112,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_09_V",
+     "name": "Ячейка 9",
+     "group": "cells",
+     "bix": 128,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_10_V",
+     "name": "Ячейка 10",
+     "group": "cells",
+     "bix": 144,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_11_V",
+     "name": "Ячейка 11",
+     "group": "cells",
+     "bix": 160,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_12_V",
+     "name": "Ячейка 12",
+     "group": "cells",
+     "bix": 176,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_13_V",
+     "name": "Ячейка 13",
+     "group": "cells",
+     "bix": 192,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_14_V",
+     "name": "Ячейка 14",
+     "group": "cells",
+     "bix": 208,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_15_V",
+     "name": "Ячейка 15",
+     "group": "cells",
+     "bix": 224,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_16_V",
+     "name": "Ячейка 16",
+     "group": "cells",
+     "bix": 240,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_17_V",
+     "name": "Ячейка 17",
+     "group": "cells",
+     "bix": 256,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_18_V",
+     "name": "Ячейка 18",
+     "group": "cells",
+     "bix": 272,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_19_V",
+     "name": "Ячейка 19",
+     "group": "cells",
+     "bix": 288,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_20_V",
+     "name": "Ячейка 20",
+     "group": "cells",
+     "bix": 304,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_21_V",
+     "name": "Ячейка 21",
+     "group": "cells",
+     "bix": 320,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_22_V",
+     "name": "Ячейка 22",
+     "group": "cells",
+     "bix": 336,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_23_V",
+     "name": "Ячейка 23",
+     "group": "cells",
+     "bix": 352,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_24_V",
+     "name": "Ячейка 24",
+     "group": "cells",
+     "bix": 368,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_25_V",
+     "name": "Ячейка 25",
+     "group": "cells",
+     "bix": 384,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_26_V",
+     "name": "Ячейка 26",
+     "group": "cells",
+     "bix": 400,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_27_V",
+     "name": "Ячейка 27",
+     "group": "cells",
+     "bix": 416,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_28_V",
+     "name": "Ячейка 28",
+     "group": "cells",
+     "bix": 432,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_29_V",
+     "name": "Ячейка 29",
+     "group": "cells",
+     "bix": 448,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_30_V",
+     "name": "Ячейка 30",
+     "group": "cells",
+     "bix": 464,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_31_V",
+     "name": "Ячейка 31",
+     "group": "cells",
+     "bix": 480,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_32_V",
+     "name": "Ячейка 32",
+     "group": "cells",
+     "bix": 496,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_33_V",
+     "name": "Ячейка 33",
+     "group": "cells",
+     "bix": 512,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_34_V",
+     "name": "Ячейка 34",
+     "group": "cells",
+     "bix": 528,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_35_V",
+     "name": "Ячейка 35",
+     "group": "cells",
+     "bix": 544,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_36_V",
+     "name": "Ячейка 36",
+     "group": "cells",
+     "bix": 560,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_37_V",
+     "name": "Ячейка 37",
+     "group": "cells",
+     "bix": 576,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_38_V",
+     "name": "Ячейка 38",
+     "group": "cells",
+     "bix": 592,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_39_V",
+     "name": "Ячейка 39",
+     "group": "cells",
+     "bix": 608,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_40_V",
+     "name": "Ячейка 40",
+     "group": "cells",
+     "bix": 624,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_41_V",
+     "name": "Ячейка 41",
+     "group": "cells",
+     "bix": 640,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_42_V",
+     "name": "Ячейка 42",
+     "group": "cells",
+     "bix": 656,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_43_V",
+     "name": "Ячейка 43",
+     "group": "cells",
+     "bix": 672,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_44_V",
+     "name": "Ячейка 44",
+     "group": "cells",
+     "bix": 688,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_45_V",
+     "name": "Ячейка 45",
+     "group": "cells",
+     "bix": 704,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_46_V",
+     "name": "Ячейка 46",
+     "group": "cells",
+     "bix": 720,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_47_V",
+     "name": "Ячейка 47",
+     "group": "cells",
+     "bix": 736,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_48_V",
+     "name": "Ячейка 48",
+     "group": "cells",
+     "bix": 752,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_49_V",
+     "name": "Ячейка 49",
+     "group": "cells",
+     "bix": 768,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_50_V",
+     "name": "Ячейка 50",
+     "group": "cells",
+     "bix": 784,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_51_V",
+     "name": "Ячейка 51",
+     "group": "cells",
+     "bix": 800,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_52_V",
+     "name": "Ячейка 52",
+     "group": "cells",
+     "bix": 816,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_53_V",
+     "name": "Ячейка 53",
+     "group": "cells",
+     "bix": 832,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_54_V",
+     "name": "Ячейка 54",
+     "group": "cells",
+     "bix": 848,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_55_V",
+     "name": "Ячейка 55",
+     "group": "cells",
+     "bix": 864,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_56_V",
+     "name": "Ячейка 56",
+     "group": "cells",
+     "bix": 880,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_57_V",
+     "name": "Ячейка 57",
+     "group": "cells",
+     "bix": 896,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_58_V",
+     "name": "Ячейка 58",
+     "group": "cells",
+     "bix": 912,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_59_V",
+     "name": "Ячейка 59",
+     "group": "cells",
+     "bix": 928,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_60_V",
+     "name": "Ячейка 60",
+     "group": "cells",
+     "bix": 944,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_61_V",
+     "name": "Ячейка 61",
+     "group": "cells",
+     "bix": 960,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_62_V",
+     "name": "Ячейка 62",
+     "group": "cells",
+     "bix": 976,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_63_V",
+     "name": "Ячейка 63",
+     "group": "cells",
+     "bix": 992,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_64_V",
+     "name": "Ячейка 64",
+     "group": "cells",
+     "bix": 1008,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_65_V",
+     "name": "Ячейка 65",
+     "group": "cells",
+     "bix": 1024,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_66_V",
+     "name": "Ячейка 66",
+     "group": "cells",
+     "bix": 1040,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_67_V",
+     "name": "Ячейка 67",
+     "group": "cells",
+     "bix": 1056,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_68_V",
+     "name": "Ячейка 68",
+     "group": "cells",
+     "bix": 1072,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_69_V",
+     "name": "Ячейка 69",
+     "group": "cells",
+     "bix": 1088,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_70_V",
+     "name": "Ячейка 70",
+     "group": "cells",
+     "bix": 1104,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_71_V",
+     "name": "Ячейка 71",
+     "group": "cells",
+     "bix": 1120,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_72_V",
+     "name": "Ячейка 72",
+     "group": "cells",
+     "bix": 1136,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_73_V",
+     "name": "Ячейка 73",
+     "group": "cells",
+     "bix": 1152,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_74_V",
+     "name": "Ячейка 74",
+     "group": "cells",
+     "bix": 1168,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_75_V",
+     "name": "Ячейка 75",
+     "group": "cells",
+     "bix": 1184,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_76_V",
+     "name": "Ячейка 76",
+     "group": "cells",
+     "bix": 1200,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_77_V",
+     "name": "Ячейка 77",
+     "group": "cells",
+     "bix": 1216,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_78_V",
+     "name": "Ячейка 78",
+     "group": "cells",
+     "bix": 1232,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_79_V",
+     "name": "Ячейка 79",
+     "group": "cells",
+     "bix": 1248,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    },
+    {
+     "id": "OPHEV_BMU_CELL_80_V",
+     "name": "Ячейка 80",
+     "group": "cells",
+     "bix": 1264,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "761",
+   "rax": "762",
+   "svc": "21",
+   "pid": "14",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "X_DBCAM1_AH",
+     "name": "Калибровка DBCAM 1: ёмкость",
+     "group": "charging",
+     "bix": 0,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "X_DBCAM2_AH",
+     "name": "Калибровка DBCAM 2: ёмкость",
+     "group": "charging",
+     "bix": 16,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "X_DBCAM3_AH",
+     "name": "Калибровка DBCAM 3: ёмкость",
+     "group": "charging",
+     "bix": 32,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "X_DBCAM4_AH",
+     "name": "Калибровка DBCAM 4: ёмкость",
+     "group": "charging",
+     "bix": 48,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "X_DBCAM5_AH",
+     "name": "Калибровка DBCAM 5: ёмкость",
+     "group": "charging",
+     "bix": 64,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "X_DBCAM6_AH",
+     "name": "Калибровка DBCAM 6: ёмкость",
+     "group": "charging",
+     "bix": 80,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "X_DBCAM7_AH",
+     "name": "Калибровка DBCAM 7: ёмкость",
+     "group": "charging",
+     "bix": 96,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "X_DBCAM8_AH",
+     "name": "Калибровка DBCAM 8: ёмкость",
+     "group": "charging",
+     "bix": 112,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "X_DBCAM9_AH",
+     "name": "Калибровка DBCAM 9: ёмкость",
+     "group": "charging",
+     "bix": 128,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    },
+    {
+     "id": "X_DBCAM10_AH",
+     "name": "Калибровка DBCAM 10: ёмкость",
+     "group": "charging",
+     "bix": 144,
+     "len": 16,
+     "unit": "ampereHours",
+     "div": 10
+    }
+   ]
+  },
+  {
+   "hdr": "761",
+   "rax": "762",
+   "svc": "21",
+   "pid": "15",
+   "freq": 30.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "X_DBCAM1_KM",
+     "name": "Калибровка DBCAM 1: пробег",
+     "group": "charging",
+     "bix": 0,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    },
+    {
+     "id": "X_DBCAM2_KM",
+     "name": "Калибровка DBCAM 2: пробег",
+     "group": "charging",
+     "bix": 16,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    },
+    {
+     "id": "X_DBCAM3_KM",
+     "name": "Калибровка DBCAM 3: пробег",
+     "group": "charging",
+     "bix": 32,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    },
+    {
+     "id": "X_DBCAM4_KM",
+     "name": "Калибровка DBCAM 4: пробег",
+     "group": "charging",
+     "bix": 48,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    },
+    {
+     "id": "X_DBCAM5_KM",
+     "name": "Калибровка DBCAM 5: пробег",
+     "group": "charging",
+     "bix": 64,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    },
+    {
+     "id": "X_DBCAM6_KM",
+     "name": "Калибровка DBCAM 6: пробег",
+     "group": "charging",
+     "bix": 80,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    },
+    {
+     "id": "X_DBCAM7_KM",
+     "name": "Калибровка DBCAM 7: пробег",
+     "group": "charging",
+     "bix": 96,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    },
+    {
+     "id": "X_DBCAM8_KM",
+     "name": "Калибровка DBCAM 8: пробег",
+     "group": "charging",
+     "bix": 112,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    },
+    {
+     "id": "X_DBCAM9_KM",
+     "name": "Калибровка DBCAM 9: пробег",
+     "group": "charging",
+     "bix": 128,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    },
+    {
+     "id": "X_DBCAM10_KM",
+     "name": "Калибровка DBCAM 10: пробег",
+     "group": "charging",
+     "bix": 144,
+     "len": 16,
+     "unit": "kilometers",
+     "mul": 6.4
+    }
+   ]
+  },
+  {
+   "hdr": "765",
+   "rax": "766",
+   "svc": "21",
+   "pid": "01",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_OBC_CHG_CNT_100V",
+     "name": "Зарядок от 100–120 В",
+     "group": "charging",
+     "bix": 0,
+     "len": 16,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_OBC_CHG_CNT_200V",
+     "name": "Зарядок от 200–240 В",
+     "group": "charging",
+     "bix": 16,
+     "len": 16,
+     "unit": "scalar"
+    }
+   ]
+  },
+  {
+   "hdr": "784",
+   "rax": "785",
+   "svc": "21",
+   "pid": "01",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_ABS_FL_VSS",
+     "name": "Скорость колеса ПЛ",
+     "group": "other",
+     "bix": 0,
+     "len": 16,
+     "unit": "kilometersPerHour",
+     "div": 100
+    },
+    {
+     "id": "OPHEV_ABS_FR_VSS",
+     "name": "Скорость колеса ПП",
+     "group": "other",
+     "bix": 16,
+     "len": 16,
+     "unit": "kilometersPerHour",
+     "div": 100
+    },
+    {
+     "id": "OPHEV_ABS_RL_VSS",
+     "name": "Скорость колеса ЗЛ",
+     "group": "other",
+     "bix": 32,
+     "len": 16,
+     "unit": "kilometersPerHour",
+     "div": 100
+    },
+    {
+     "id": "OPHEV_ABS_RR_VSS",
+     "name": "Скорость колеса ЗП",
+     "group": "other",
+     "bix": 48,
+     "len": 16,
+     "unit": "kilometersPerHour",
+     "div": 100
+    }
+   ]
+  },
+  {
+   "hdr": "796",
+   "rax": "797",
+   "svc": "21",
+   "pid": "20",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_POWER_STEER_MOTOR",
+     "name": "Мотор ЭУР",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "amps",
+     "add": -128
+    },
+    {
+     "id": "OPHEV_POWER_STEER_MOTOR_TGT",
+     "name": "Power steering, motor, current, unlimited, target",
+     "group": "engine",
+     "bix": 8,
+     "len": 8,
+     "unit": "amps",
+     "add": -128
+    },
+    {
+     "id": "OPHEV_POWER_STEER_MOTOR_CURRENT_TGT",
+     "name": "Power steering, motor, current, target",
+     "group": "engine",
+     "bix": 16,
+     "len": 8,
+     "unit": "amps",
+     "add": -128
+    }
+   ]
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "svc": "21",
+   "pid": "01",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AWC_4WD_MODE",
+     "name": "Режим полного привода",
+     "group": "drive",
+     "bix": 0,
+     "len": 8,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_AWC_CENTER_COUPLING_CUR_AMP",
+     "name": "Center coupling current",
+     "group": "drive",
+     "bix": 40,
+     "len": 8,
+     "unit": "scalar",
+     "mul": 3.06,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "svc": "21",
+   "pid": "04",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AWC_STEERING_ANGLE",
+     "name": "Угол руля",
+     "group": "drive",
+     "bix": 0,
+     "len": 16,
+     "unit": "degrees",
+     "div": 2,
+     "add": -2048
+    },
+    {
+     "id": "OPHEV_AWC_STEERING_VSS_DEGREES_SEC",
+     "name": "Steering speed",
+     "group": "drive",
+     "bix": 16,
+     "len": 16,
+     "unit": "scalar",
+     "div": 2,
+     "add": -2048
+    },
+    {
+     "id": "OPHEV_AWC_STEERING_STS",
+     "name": "Steering status",
+     "group": "drive",
+     "bix": 32,
+     "len": 8,
+     "unit": "scalar"
+    }
+   ]
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "svc": "21",
+   "pid": "05",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AWC_ACCELERATOR_POSITION",
+     "name": "Педаль акселератора",
+     "group": "drive",
+     "bix": 0,
+     "len": 8,
+     "unit": "percent",
+     "mul": 100,
+     "div": 256
+    },
+    {
+     "id": "OPHEV_AWC_RPM",
+     "name": "Engine RPM",
+     "group": "drive",
+     "bix": 8,
+     "len": 16,
+     "unit": "rpm"
+    }
+   ]
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "svc": "21",
+   "pid": "07",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AWC_FL_ROT",
+     "name": "Front left wheel rotation",
+     "group": "drive",
+     "bix": 0,
+     "len": 16,
+     "unit": "rpm",
+     "div": 2
+    },
+    {
+     "id": "OPHEV_AWC_FR_ROT",
+     "name": "Front right wheel rotation",
+     "group": "drive",
+     "bix": 16,
+     "len": 16,
+     "unit": "rpm",
+     "div": 2
+    },
+    {
+     "id": "OPHEV_AWC_RL_ROT",
+     "name": "Rear left wheel rotation",
+     "group": "drive",
+     "bix": 32,
+     "len": 16,
+     "unit": "rpm",
+     "div": 2
+    },
+    {
+     "id": "OPHEV_AWC_RR_ROT",
+     "name": "Rear right wheel rotation",
+     "group": "drive",
+     "bix": 48,
+     "len": 16,
+     "unit": "rpm",
+     "div": 2
+    },
+    {
+     "id": "OPHEV_AWC_FL_VSS",
+     "name": "Front left wheel speed",
+     "group": "drive",
+     "bix": 64,
+     "len": 16,
+     "unit": "kilometersPerHour",
+     "div": 100
+    },
+    {
+     "id": "OPHEV_AWC_FR_VSS",
+     "name": "Front right wheel speed",
+     "group": "drive",
+     "bix": 80,
+     "len": 16,
+     "unit": "kilometersPerHour",
+     "div": 100
+    },
+    {
+     "id": "OPHEV_AWC_RL_VSS",
+     "name": "Rear left wheel speed",
+     "group": "drive",
+     "bix": 96,
+     "len": 16,
+     "unit": "kilometersPerHour",
+     "div": 100
+    },
+    {
+     "id": "OPHEV_AWC_RR_VSS",
+     "name": "Rear right wheel speed",
+     "group": "drive",
+     "bix": 112,
+     "len": 16,
+     "unit": "kilometersPerHour",
+     "div": 100
+    }
+   ]
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "svc": "21",
+   "pid": "0A",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AWC_YAW_RATE_DEGREES_SEC",
+     "name": "Скорость рыскания",
+     "group": "drive",
+     "bix": 0,
+     "len": 16,
+     "unit": "scalar",
+     "div": 100,
+     "add": -327.68
+    },
+    {
+     "id": "OPHEV_AWC_LATERAL_G",
+     "name": "Поперечное ускорение",
+     "group": "drive",
+     "bix": 16,
+     "len": 8,
+     "unit": "metersPerSecondSquared",
+     "div": 10,
+     "add": -12.8
+    },
+    {
+     "id": "OPHEV_AWC_LONGITUDINAL_G",
+     "name": "Продольное ускорение",
+     "group": "drive",
+     "bix": 24,
+     "len": 8,
+     "unit": "metersPerSecondSquared",
+     "div": 10,
+     "add": -12.8
+    }
+   ]
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "svc": "21",
+   "pid": "0D",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AWC_BRAKE_STS",
+     "name": "Brake status",
+     "group": "drive",
+     "bix": 7,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_AWC_PARKING_BRAKE",
+     "name": "Стояночный тормоз",
+     "group": "drive",
+     "bix": 15,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_AWC_IGN_STS",
+     "name": "Ignition status",
+     "group": "drive",
+     "bix": 16,
+     "len": 8,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_AWC_ACC_V",
+     "name": "Accessory voltage",
+     "group": "drive",
+     "bix": 24,
+     "len": 8,
+     "unit": "volts",
+     "div": 10
+    },
+    {
+     "id": "OPHEV_AWC_IOD_FUSE",
+     "name": "Ignition-off draw fuse",
+     "group": "drive",
+     "bix": 39,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_AWC_ODO",
+     "name": "Odometer",
+     "group": "drive",
+     "bix": 40,
+     "len": 24,
+     "unit": "kilometers",
+     "div": 10
+    },
+    {
+     "id": "OPHEV_AWC_AAT",
+     "name": "Ambient air temperature",
+     "group": "drive",
+     "bix": 64,
+     "len": 8,
+     "unit": "celsius",
+     "div": 2,
+     "add": -40
+    },
+    {
+     "id": "OPHEV_AWC_IGN_OFF_TIME",
+     "name": "Ignition off time",
+     "group": "drive",
+     "bix": 72,
+     "len": 8,
+     "unit": "minutes"
+    }
+   ]
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "svc": "21",
+   "pid": "13",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AWC_IG1",
+     "name": "Ignition 1",
+     "group": "drive",
+     "bix": 7,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_AWC_ECU_V",
+     "name": "Module voltage",
+     "group": "drive",
+     "bix": 8,
+     "len": 16,
+     "unit": "volts",
+     "div": 64
+    },
+    {
+     "id": "OPHEV_AWC_EXT_V",
+     "name": "External voltage",
+     "group": "drive",
+     "bix": 24,
+     "len": 16,
+     "unit": "volts",
+     "div": 64
+    }
+   ]
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "svc": "21",
+   "pid": "16",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AWC_SAS",
+     "name": "Steering angle sensor",
+     "group": "drive",
+     "bix": 8,
+     "len": 8,
+     "unit": "degrees",
+     "div": 8,
+     "add": -16
+    }
+   ]
+  },
+  {
+   "hdr": "7B6",
+   "rax": "7B7",
+   "svc": "21",
+   "pid": "30",
+   "freq": 30.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AWC_MILEAGE",
+     "name": "Пробег (AWC)",
+     "group": "drive",
+     "bix": 16,
+     "len": 24,
+     "unit": "kilometers",
+     "div": 10
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "01",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_BATTERY_V",
+     "name": "Аккумулятор 12 В (ДВС)",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "volts",
+     "mul": 18,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_MPI_VSS",
+     "name": "Скорость (ДВС)",
+     "group": "engine",
+     "bix": 8,
+     "len": 8,
+     "unit": "kilometersPerHour",
+     "mul": 2
+    },
+    {
+     "id": "OPHEV_MPI_CRANK_ANGLE_SNS",
+     "name": "Обороты (датчик коленвала)",
+     "group": "engine",
+     "bix": 16,
+     "len": 16,
+     "unit": "rpm",
+     "div": 8
+    },
+    {
+     "id": "OPHEV_MPI_TGT_IDLE_RPM",
+     "name": "Целевые обороты ХХ",
+     "group": "engine",
+     "bix": 32,
+     "len": 8,
+     "unit": "rpm",
+     "mul": 2000,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "02",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_IAT",
+     "name": "Температура впускного воздуха",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_MPI_ECT",
+     "name": "Температура ОЖ ДВС",
+     "group": "engine",
+     "bix": 8,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    },
+    {
+     "id": "OPHEV_BP",
+     "name": "Давление наддува",
+     "group": "engine",
+     "bix": 16,
+     "len": 8,
+     "unit": "psi",
+     "mul": 0.19285
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "03",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_MANIFOLD_PRES",
+     "name": "Давление во впуске",
+     "group": "engine",
+     "bix": 0,
+     "len": 16,
+     "unit": "kilopascal",
+     "div": 512
+    },
+    {
+     "id": "OPHEV_MPI_AIR_FLOW_SNS_V",
+     "name": "Датчик расхода воздуха, В",
+     "group": "engine",
+     "bix": 16,
+     "len": 8,
+     "unit": "volts",
+     "mul": 5,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_MPI_ENGINE_LOAD",
+     "name": "Нагрузка ДВС (MPI)",
+     "group": "engine",
+     "bix": 32,
+     "len": 8,
+     "unit": "percent",
+     "mul": 100,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "04",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_THROTTLE_POSITION_MAIN",
+     "name": "Main throttle position",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "volts",
+     "mul": 5,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_MPI_THROTTLE_POSITION_SUB",
+     "name": "Sub throttle position",
+     "group": "engine",
+     "bix": 8,
+     "len": 8,
+     "unit": "volts",
+     "mul": 5,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_MPI_TGT_THROTTLE_POSITION_MAIN",
+     "name": "Target main throttle position",
+     "group": "engine",
+     "bix": 16,
+     "len": 8,
+     "unit": "volts",
+     "mul": 5,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_MPI_ACCELERATOR_POSITION_MAIN",
+     "name": "Main accelerator position",
+     "group": "engine",
+     "bix": 24,
+     "len": 8,
+     "unit": "volts",
+     "mul": 5,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_MPI_ACCELERATOR_POSITION_SUB",
+     "name": "Sub accelerator position",
+     "group": "engine",
+     "bix": 32,
+     "len": 8,
+     "unit": "volts",
+     "mul": 5,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "05",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_IGN_ADVANCE",
+     "name": "Угол опережения зажигания",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "scalar",
+     "add": -20
+    },
+    {
+     "id": "OPHEV_MPI_INJECTOR_DRIVE_TIME",
+     "name": "Время впрыска",
+     "group": "engine",
+     "bix": 8,
+     "len": 8,
+     "unit": "milliseconds",
+     "div": 4
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "07",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_SHORT_TERM_FUEL_CORRECTION",
+     "name": "Краткосрочная коррекция топлива",
+     "group": "engine",
+     "bix": 8,
+     "len": 8,
+     "unit": "percent",
+     "mul": 20,
+     "div": 51,
+     "add": -50.196078
+    },
+    {
+     "id": "OPHEV_MPI_LONG_TERM_FUEL_CORRECTION",
+     "name": "Долгосрочная коррекция топлива",
+     "group": "engine",
+     "bix": 16,
+     "len": 8,
+     "unit": "percent",
+     "mul": 20,
+     "div": 51,
+     "add": -50.196078
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "08",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_DETONATION_RETARD",
+     "name": "Detonation retard",
+     "group": "engine",
+     "bix": 8,
+     "len": 8,
+     "unit": "scalar",
+     "mul": 90,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_MPI_DETONATION_CTRL_LEARNED",
+     "name": "Detonation control learned",
+     "group": "engine",
+     "bix": 16,
+     "len": 8,
+     "unit": "percent",
+     "mul": 100,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "0A",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_VVT_PHASE_ANGLE",
+     "name": "Фаза газораспределения",
+     "group": "engine",
+     "bix": 16,
+     "len": 8,
+     "unit": "degrees",
+     "div": 1.6,
+     "add": -80
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "0E",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_COOLING_FAN_DUTY",
+     "name": "Вентилятор радиатора",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "percent",
+     "mul": 0.3922
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "0F",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_PURGE_VALVE_CTRL",
+     "name": "Purge valve control",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "percent",
+     "mul": 100,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "12",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_TGT_THROTTLE_CTRL",
+     "name": "Target throttle control",
+     "group": "engine",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 512
+    },
+    {
+     "id": "OPHEV_MPI_THROTTLE_CTRL_SERVO",
+     "name": "Throttle control servo",
+     "group": "engine",
+     "bix": 16,
+     "len": 8,
+     "unit": "percent",
+     "mul": 100,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "1A",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_CALCULATED_LOAD",
+     "name": "Calculated load",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "percent",
+     "mul": 100,
+     "div": 255
+    },
+    {
+     "id": "OPHEV_MPI_ABSOLUTE_LOAD",
+     "name": "Absolute load",
+     "group": "engine",
+     "bix": 8,
+     "len": 8,
+     "unit": "percent",
+     "mul": 100,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "1D",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_IDLE_STS",
+     "name": "Idle status",
+     "group": "engine",
+     "bix": 0,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_MPI_CRANKING_SIG_ST",
+     "name": "Cranking signal",
+     "group": "engine",
+     "bix": 1,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_MPI_OFF_COND",
+     "name": "Off condition",
+     "group": "engine",
+     "bix": 4,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_MPI_NEUTRAL_STS",
+     "name": "Neutral status",
+     "group": "engine",
+     "bix": 6,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_MPI_IGN_SWITCH",
+     "name": "Ignition switch",
+     "group": "engine",
+     "bix": 15,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_MPI_NORMAL_BRAKE_CLOSED_STS",
+     "name": "Normal brake closed status",
+     "group": "drive",
+     "bix": 30,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_MPI_BRAKE_SWITCH",
+     "name": "Brake switch",
+     "group": "drive",
+     "bix": 31,
+     "len": 1,
+     "unit": "offon"
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "1E",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_MPI_ENGINE_CTRL_RELAY",
+     "name": "Engine control relay",
+     "group": "engine",
+     "bix": 2,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_MPI_THROTTLE_CTRL_RELAY",
+     "name": "Throttle control relay",
+     "group": "engine",
+     "bix": 5,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_MPI_FUEL_PUMP_RELAY",
+     "name": "Fuel pump relay",
+     "group": "engine",
+     "bix": 6,
+     "len": 1,
+     "unit": "offon"
+    },
+    {
+     "id": "OPHEV_MPI_A_C_COMPRESSOR_RELAY",
+     "name": "A/C compressor relay",
+     "group": "engine",
+     "bix": 7,
+     "len": 1,
+     "unit": "offon"
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "4E",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_AC_COMPRESSOR",
+     "name": "A/C compressor",
+     "group": "engine",
+     "bix": 24,
+     "len": 1,
+     "unit": "offon"
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "21",
+   "pid": "A8",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_COOLING_FAN_DUTY",
+     "name": "Вентилятор радиатора (2)",
+     "group": "engine",
+     "bix": 8,
+     "len": 8,
+     "unit": "percent"
+    }
+   ]
+  },
+  {
+   "hdr": "7E2",
+   "rax": "7EA",
+   "svc": "21",
+   "pid": "03",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_EV_BRAKE_P",
+     "name": "Давление в тормозах",
+     "group": "drive",
+     "bix": 104,
+     "len": 8,
+     "unit": "bars"
+    }
+   ]
+  },
+  {
+   "hdr": "7E2",
+   "rax": "7EA",
+   "svc": "21",
+   "pid": "24",
+   "freq": 1.0,
+   "src": "obdb",
+   "signals": [
+    {
+     "id": "OPHEV_EV_SEL_P",
+     "name": "Селектор: P",
+     "group": "drive",
+     "bix": 24,
+     "len": 1,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_EV_SEL_R",
+     "name": "Селектор: R",
+     "group": "drive",
+     "bix": 25,
+     "len": 1,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_EV_SEL_N",
+     "name": "Селектор: N",
+     "group": "drive",
+     "bix": 26,
+     "len": 1,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_EV_SEL_D",
+     "name": "Селектор: D",
+     "group": "drive",
+     "bix": 27,
+     "len": 1,
+     "unit": "scalar"
+    },
+    {
+     "id": "OPHEV_EV_SEL_B",
+     "name": "Уровень рекуперации",
+     "group": "drive",
+     "bix": 28,
+     "len": 4,
+     "unit": "scalar"
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "01",
+   "pid": "0C",
+   "freq": 1.0,
+   "src": "forum",
+   "signals": [
+    {
+     "id": "X_ENG_RPM",
+     "name": "Обороты ДВС",
+     "group": "engine",
+     "bix": 0,
+     "len": 16,
+     "unit": "rpm",
+     "div": 4
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "01",
+   "pid": "05",
+   "freq": 2.0,
+   "src": "forum",
+   "signals": [
+    {
+     "id": "X_ENG_ECT",
+     "name": "Температура ОЖ двигателя",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "01",
+   "pid": "0D",
+   "freq": 1.0,
+   "src": "forum",
+   "signals": [
+    {
+     "id": "X_VSS",
+     "name": "Скорость",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "kilometersPerHour"
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "01",
+   "pid": "04",
+   "freq": 1.0,
+   "src": "forum",
+   "signals": [
+    {
+     "id": "X_ENG_LOAD",
+     "name": "Нагрузка ДВС",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "percent",
+     "mul": 100,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "01",
+   "pid": "2F",
+   "freq": 10.0,
+   "src": "forum",
+   "signals": [
+    {
+     "id": "X_FUEL",
+     "name": "Уровень топлива",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "percent",
+     "mul": 100,
+     "div": 255
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "01",
+   "pid": "46",
+   "freq": 10.0,
+   "src": "forum",
+   "signals": [
+    {
+     "id": "X_AAT",
+     "name": "Наружная температура",
+     "group": "engine",
+     "bix": 0,
+     "len": 8,
+     "unit": "celsius",
+     "add": -40
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "01",
+   "pid": "42",
+   "freq": 5.0,
+   "src": "forum",
+   "signals": [
+    {
+     "id": "X_ECU_V",
+     "name": "Напряжение блока ДВС (12 В)",
+     "group": "engine",
+     "bix": 0,
+     "len": 16,
+     "unit": "volts",
+     "div": 1000
+    }
+   ]
+  },
+  {
+   "hdr": "7E0",
+   "rax": "7E8",
+   "svc": "01",
+   "pid": "1F",
+   "freq": 5.0,
+   "src": "forum",
+   "signals": [
+    {
+     "id": "X_ENG_RUNTIME",
+     "name": "Работа ДВС с момента запуска",
+     "group": "engine",
+     "bix": 0,
+     "len": 16,
+     "unit": "seconds"
+    }
+   ]
+  }
+ ]
+}

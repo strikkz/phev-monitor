@@ -1,0 +1,50 @@
+{
+  "_comment": "Signals not in OBDb, taken from public forum research (myoutlanderphev.com, anko; ScanGauge X-Gauge list). Byte positions count from the first data byte after the response echo (61 01). 'beta' = formula not confirmed by two independent sources.",
+  "commands": [
+    {
+      "hdr": "761", "rax": "762", "cmd": {"21": "01"}, "freq": 1, "fcm1": true,
+      "signals": [
+        {"id": "X_BMU_SOC", "name": "SoC (BMU)", "fmt": {"len": 8, "div": 2, "add": -5, "unit": "percent"}},
+        {"id": "X_BMU_SOC_DISP", "name": "SoC display", "fmt": {"bix": 8, "len": 8, "div": 2, "add": -5, "unit": "percent"}},
+        {"id": "X_BMU_PACK_V", "name": "Pack voltage", "fmt": {"bix": 64, "len": 16, "div": 10, "unit": "volts"}},
+        {"id": "X_BMU_T_MAX", "name": "Max battery temperature", "beta": true, "fmt": {"bix": 80, "len": 8, "add": -40, "unit": "celsius"}},
+        {"id": "X_BMU_T_MAX_ID", "name": "Max temperature sensor", "beta": true, "fmt": {"bix": 88, "len": 8, "unit": "scalar"}},
+        {"id": "X_BMU_T_MIN", "name": "Min battery temperature", "beta": true, "fmt": {"bix": 96, "len": 8, "add": -40, "unit": "celsius"}},
+        {"id": "X_BMU_T_MIN_ID", "name": "Min temperature sensor", "beta": true, "fmt": {"bix": 104, "len": 8, "unit": "scalar"}},
+        {"id": "X_BMU_I", "name": "Battery current", "beta": true, "fmt": {"bix": 112, "len": 16, "add": -350, "unit": "amps"}}
+      ]
+    },
+    {
+      "hdr": "7E0", "rax": "7E8", "cmd": {"01": "0C"}, "freq": 1,
+      "signals": [{"id": "X_ENG_RPM", "name": "Engine speed", "fmt": {"len": 16, "div": 4, "unit": "rpm"}}]
+    },
+    {
+      "hdr": "7E0", "rax": "7E8", "cmd": {"01": "05"}, "freq": 2,
+      "signals": [{"id": "X_ENG_ECT", "name": "Engine coolant temperature", "fmt": {"len": 8, "add": -40, "unit": "celsius"}}]
+    },
+    {
+      "hdr": "7E0", "rax": "7E8", "cmd": {"01": "0D"}, "freq": 1,
+      "signals": [{"id": "X_VSS", "name": "Vehicle speed", "fmt": {"len": 8, "unit": "kilometersPerHour"}}]
+    },
+    {
+      "hdr": "7E0", "rax": "7E8", "cmd": {"01": "04"}, "freq": 1,
+      "signals": [{"id": "X_ENG_LOAD", "name": "Engine load", "fmt": {"len": 8, "mul": 100, "div": 255, "unit": "percent"}}]
+    },
+    {
+      "hdr": "7E0", "rax": "7E8", "cmd": {"01": "2F"}, "freq": 10,
+      "signals": [{"id": "X_FUEL", "name": "Fuel level", "fmt": {"len": 8, "mul": 100, "div": 255, "unit": "percent"}}]
+    },
+    {
+      "hdr": "7E0", "rax": "7E8", "cmd": {"01": "46"}, "freq": 10,
+      "signals": [{"id": "X_AAT", "name": "Ambient air temperature", "fmt": {"len": 8, "add": -40, "unit": "celsius"}}]
+    },
+    {
+      "hdr": "7E0", "rax": "7E8", "cmd": {"01": "42"}, "freq": 5,
+      "signals": [{"id": "X_ECU_V", "name": "Control module voltage", "fmt": {"len": 16, "div": 1000, "unit": "volts"}}]
+    },
+    {
+      "hdr": "7E0", "rax": "7E8", "cmd": {"01": "1F"}, "freq": 5,
+      "signals": [{"id": "X_ENG_RUNTIME", "name": "Engine run time since start", "fmt": {"len": 16, "unit": "seconds"}}]
+    }
+  ]
+}

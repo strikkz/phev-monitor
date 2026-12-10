@@ -1,0 +1,273 @@
+package lt.strikkz.phevmonitor.data
+
+import android.content.Context
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import lt.strikkz.phevmonitor.obd.Dtc
+import lt.strikkz.phevmonitor.obd.Elm327
+import lt.strikkz.phevmonitor.obd.Transport
+import lt.strikkz.phevmonitor.obd.TroubleCode
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+data class Value(val value: Double, val text: String, val time: Long)
+
+sealed class LinkState {
+    data object Disconnected : LinkState()
+    data class Connecting(val label: String, val step: String) : LinkState()
+    data class Connected(val label: String, val adapter: String, val voltage: String?) : LinkState()
+    data class Failed(val label: String, val message: String) : LinkState()
+}
+
+/** Holds the connection, polls the car and keeps the latest values. One per app. */
+class CarSession(private val context: Context, val db: SignalDb) {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val _state = MutableStateFlow<LinkState>(LinkState.Disconnected)
+    val state: StateFlow<LinkState> = _state.asStateFlow()
+
+    private val _values = MutableStateFlow<Map<String, Value>>(emptyMap())
+    val values: StateFlow<Map<String, Value>> = _values.asStateFlow()
+
+    /** Commands the car refused or never answered: key -> retry time. */
+    private val silent = HashMap<String, Long>()
+    private val lastPolled = HashMap<String, Long>()
+
+    private val _console = MutableStateFlow<List<String>>(emptyList())
+    val console: StateFlow<List<String>> = _console.asStateFlow()
+
+    private val _logging = MutableStateFlow<File?>(null)
+    val logging: StateFlow<File?> = _logging.asStateFlow()
+
+    @Volatile var activeGroups: Set<String> = setOf("battery")
+    private var elm: Elm327? = null
+    private var transport: Transport? = null
+    private var pollJob: Job? = null
+    @Volatile private var busy = false
+
+    private fun addConsole(line: String) {
+        _console.update { (it + line).takeLast(400) }
+    }
+
+    fun connect(t: Transport) {
+        disconnect()
+        transport = t
+        pollJob = scope.launch {
+            try {
+                _state.value = LinkState.Connecting(t.label, "Подключаюсь к адаптеру…")
+                t.open()
+                _state.value = LinkState.Connecting(t.label, "Настраиваю адаптер…")
+                val e = Elm327(t) { addConsole(it) }
+                val ver = e.init()
+                elm = e
+                val v = try { e.voltage() } catch (_: Exception) { null }
+                _state.value = LinkState.Connected(t.label, ver.ifBlank { "ELM327" }, v)
+                if (!e.supportsFlowControl) {
+                    addConsole("! Адаптер не поддерживает ATFCSH: длинные ответы блоков могут не читаться")
+                }
+                pollLoop(e)
+            } catch (ex: CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                _state.value = LinkState.Failed(t.label, ex.message ?: ex.javaClass.simpleName)
+                try { t.close() } catch (_: Exception) {}
+            }
+        }
+    }
+
+    fun disconnect() {
+        pollJob?.cancel()
+        pollJob = null
+        transport?.close()
+        transport = null
+        elm = null
+        stopLog()
+        _state.value = LinkState.Disconnected
+    }
+
+    private suspend fun pollLoop(e: Elm327) {
+        var lastVoltage = 0L
+        while (currentCoroutineContext().isActive) {
+            if (busy) { delay(200); continue }
+            val now = System.currentTimeMillis()
+            val due = db.commandsForGroups(activeGroups + logGroups()).filter { c ->
+                val retry = silent[c.key]
+                (retry == null || retry <= now) && now - (lastPolled[c.key] ?: 0L) >= (c.freqSeconds * 1000).toLong()
+            }.sortedBy { it.hdr }
+            if (due.isEmpty()) { delay(150) } else {
+                for (c in due) {
+                    if (busy) break
+                    pollOne(e, c)
+                }
+            }
+            if (now - lastVoltage > 10_000) {
+                lastVoltage = now
+                val st = _state.value
+                if (st is LinkState.Connected) {
+                    val v = try { e.voltage() } catch (_: Exception) { null }
+                    _state.value = st.copy(voltage = v)
+                }
+            }
+            writeLogRow()
+        }
+    }
+
+    private suspend fun pollOne(e: Elm327, c: Command) {
+        lastPolled[c.key] = System.currentTimeMillis()
+        val reply = try {
+            e.request(c.hdr, c.rax, c.request)
+        } catch (ex: CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            addConsole("! ${c.key}: ${ex.message}")
+            if (ex is IllegalStateException) throw ex
+            return
+        }
+        when (reply) {
+            is Elm327.Reply.Data -> {
+                val payload = reply.messages.values.first()
+                val data = c.dataOf(payload)
+                if (data == null) {
+                    // 7F xx 12/11 = not supported; try again much later
+                    silent[c.key] = System.currentTimeMillis() + 120_000
+                    return
+                }
+                val now = System.currentTimeMillis()
+                val decoded = c.signals.mapNotNull { s ->
+                    s.decode(data)?.let { v -> s.id to Value(v, Units.format(v, s.unit), now) }
+                }.toMap()
+                _values.update { it + decoded }
+                silent.remove(c.key)
+            }
+            is Elm327.Reply.NoData, is Elm327.Reply.Error -> {
+                silent[c.key] = System.currentTimeMillis() + 30_000
+            }
+        }
+    }
+
+    /** Runs a one-off job while polling pauses. */
+    private suspend fun <T> exclusive(block: suspend (Elm327) -> T): T {
+        val e = elm ?: throw IllegalStateException("Сначала подключитесь к адаптеру")
+        busy = true
+        try {
+            delay(250)
+            return block(e)
+        } finally {
+            busy = false
+        }
+    }
+
+    // ---------------- Trouble codes (read only) ----------------
+
+    suspend fun readTroubleCodes(progress: (String) -> Unit): List<TroubleCode> = exclusive { e ->
+        val out = ArrayList<TroubleCode>()
+        for ((hdr, rax) in listOf("7E0" to "7E8", "7E2" to "7EA")) {
+            for ((mode, label) in listOf("03" to "сохранённая", "07" to "ожидающая")) {
+                progress(db.ecuName(hdr) + ": OBD режим " + mode)
+                val r = try { e.request(hdr, rax, mode, 3000) } catch (_: IllegalArgumentException) { null }
+                if (r is Elm327.Reply.Data) {
+                    for (payload in r.messages.values) {
+                        if (payload.firstOrNull() != mode.toInt(16) + 0x40) continue
+                        Dtc.parseObd(payload).forEach { code ->
+                            out += TroubleCode(code, db.ecuName(hdr), label, Dtc.describe(code))
+                        }
+                    }
+                }
+            }
+        }
+        for (ecu in db.ecus.filter { it.hdr != "7E0" }.distinctBy { it.hdr }) {
+            progress(ecu.name)
+            val r = try { e.request(ecu.hdr, ecu.rax, "1802FF00", 2500) } catch (_: IllegalArgumentException) { null }
+            if (r is Elm327.Reply.Data) {
+                val payload = r.messages.values.first()
+                Dtc.parseKwp(payload).forEach { (code, status) ->
+                    out += TroubleCode(code, ecu.name, "статус %02X".format(status), Dtc.describe(code))
+                }
+            }
+        }
+        out.distinctBy { it.code + it.ecu }
+    }
+
+    // ---------------- Explorer (read only) ----------------
+
+    data class ScanHit(val request: String, val hex: String)
+
+    /** Reads local identifiers 21 01..21 FF from one ECU. Only read requests are sent. */
+    suspend fun scanEcu(hdr: String, rax: String, progress: (Int) -> Unit): List<ScanHit> = exclusive { e ->
+        val hits = ArrayList<ScanHit>()
+        for (id in 0x01..0xFF) {
+            progress(id)
+            val req = "21%02X".format(id)
+            val r = try { e.request(hdr, rax, req, 1500) } catch (_: IllegalArgumentException) { null }
+            if (r is Elm327.Reply.Data) {
+                val p = r.messages.values.first()
+                if (p.firstOrNull() == 0x61) hits += ScanHit(req, p.joinToString(" ") { "%02X".format(it) })
+            }
+        }
+        hits
+    }
+
+    /** Free request for the console. Goes through the same safety check. */
+    suspend fun manualRequest(hdr: String, rax: String, request: String): String = exclusive { e ->
+        when (val r = e.request(hdr, rax, request)) {
+            is Elm327.Reply.Data -> r.messages.entries.joinToString("\n") { (id, p) ->
+                id + ": " + p.joinToString(" ") { "%02X".format(it) }
+            }
+            is Elm327.Reply.NoData -> "Нет ответа"
+            is Elm327.Reply.Error -> "Ошибка: ${r.text}"
+        }
+    }
+
+    // ---------------- CSV log ----------------
+
+    private var logSignals: List<String> = emptyList()
+    private var lastLogRow = 0L
+
+    private fun logGroups(): Set<String> =
+        if (_logging.value == null) emptySet() else logSignals.mapNotNull { db.signalsById[it]?.group }.toSet()
+
+    fun startLog(signalIds: List<String>) {
+        val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "logs").apply { mkdirs() }
+        val name = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date())
+        val f = File(dir, "phev_$name.csv")
+        logSignals = signalIds
+        f.writeText("time;" + signalIds.joinToString(";") { id -> db.signalsById[id]?.name ?: id } + "\n")
+        _logging.value = f
+    }
+
+    fun stopLog(): File? {
+        val f = _logging.value
+        _logging.value = null
+        return f
+    }
+
+    private fun writeLogRow() {
+        val f = _logging.value ?: return
+        val now = System.currentTimeMillis()
+        if (now - lastLogRow < 1000) return
+        lastLogRow = now
+        val v = _values.value
+        val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(now))
+        val row = time + ";" + logSignals.joinToString(";") { id ->
+            v[id]?.let { String.format(Locale.US, "%.3f", it.value) } ?: ""
+        }
+        try { f.appendText(row + "\n") } catch (_: Exception) {}
+    }
+
+    fun logFiles(): List<File> =
+        File(context.getExternalFilesDir(null) ?: context.filesDir, "logs").listFiles()?.sortedByDescending { it.lastModified() } ?: emptyList()
+}
