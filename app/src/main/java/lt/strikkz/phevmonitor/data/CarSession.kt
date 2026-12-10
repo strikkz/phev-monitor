@@ -44,8 +44,8 @@ class CarSession(private val context: Context, val db: SignalDb) {
     val values: StateFlow<Map<String, Value>> = _values.asStateFlow()
 
     /** Commands the car refused or never answered: key -> retry time. */
-    private val silent = HashMap<String, Long>()
-    private val lastPolled = HashMap<String, Long>()
+    private val silent = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val lastPolled = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     private val _console = MutableStateFlow<List<String>>(emptyList())
     val console: StateFlow<List<String>> = _console.asStateFlow()
@@ -54,6 +54,82 @@ class CarSession(private val context: Context, val db: SignalDb) {
     val logging: StateFlow<File?> = _logging.asStateFlow()
 
     @Volatile var activeGroups: Set<String> = setOf("battery")
+
+    val history = HistoryStore(File(context.filesDir, "history.csv"))
+
+    /** Codes from the last read in this app session; null = not read yet. */
+    private val _codes = MutableStateFlow<List<TroubleCode>?>(null)
+    val codes: StateFlow<List<TroubleCode>?> = _codes.asStateFlow()
+
+    private val _lastCheck = MutableStateFlow<Long?>(null)
+    val lastCheck: StateFlow<Long?> = _lastCheck.asStateFlow()
+
+    /** Battery voltage measured by the adapter, in volts. */
+    fun adapterVolts(): Double? =
+        (_state.value as? LinkState.Connected)?.voltage?.filter { it.isDigit() || it == '.' }?.toDoubleOrNull()
+
+    fun report(nominalAh: Double): Report = Analysis.run(
+        AnalysisInput(
+            values = _values.value.mapValues { it.value.value },
+            nominalAh = nominalAh,
+            adapterVolts = adapterVolts(),
+            codes = _codes.value,
+            history = history.load(),
+        )
+    )
+
+    /**
+     * Full check: reads every battery, cell, charging and body value at least once, reads the trouble codes,
+     * then saves a snapshot to the history. Read-only like everything else.
+     */
+    suspend fun fullCheck(progress: (String) -> Unit) {
+        if (elm == null) throw IllegalStateException("Сначала подключитесь к адаптеру")
+        val groups = setOf("battery", "cells", "charging", "body")
+        val previous = activeGroups
+        activeGroups = groups
+        try {
+            val keys = db.commandsForGroups(groups).map { it.key }.toSet()
+            val start = System.currentTimeMillis()
+            while (true) {
+                val done = keys.count { lastPolled.containsKey(it) && (lastPolled[it] ?: 0L) >= start - 60_000 || silent.containsKey(it) }
+                progress("Чтение данных: $done из ${keys.size} запросов")
+                if (done >= keys.size || System.currentTimeMillis() - start > 60_000) break
+                delay(500)
+            }
+            delay(1500) // let the last answers arrive
+            progress("Чтение кодов неисправностей…")
+            _codes.value = readTroubleCodes { progress("Коды: $it") }
+            saveSnapshot()
+            _lastCheck.value = System.currentTimeMillis()
+        } finally {
+            activeGroups = previous
+        }
+    }
+
+    private fun saveSnapshot() {
+        val v = _values.value
+        fun d(id: String) = v[id]?.value
+        if (d("OPHEV_BMU_CAP") == null && d("OPHEV_BMU_CELL_DIFF_V") == null) return
+        history.add(
+            Snapshot(
+                time = System.currentTimeMillis(),
+                odoKm = d("OPHEV_ODO"),
+                socPct = d("X_BMU_SOC"),
+                capAh = d("OPHEV_BMU_CAP"),
+                cellMinV = d("OPHEV_BMU_CELL_MIN_V"),
+                cellMaxV = d("OPHEV_BMU_CELL_MAX_V"),
+                cellDiffV = d("OPHEV_BMU_CELL_DIFF_V"),
+                cellMinId = d("OPHEV_BMU_CELL_MIN_ID")?.toInt(),
+                cellMaxId = d("OPHEV_BMU_CELL_MAX_ID")?.toInt(),
+                resMax = d("OPHEV_BMU_RES_MAX"),
+                resMin = d("OPHEV_BMU_RES_MIN"),
+                tMax = d("X_BMU_T_MAX"),
+                tMin = d("X_BMU_T_MIN"),
+                v12 = adapterVolts(),
+                codes = _codes.value?.size,
+            )
+        )
+    }
     private var elm: Elm327? = null
     private var transport: Transport? = null
     private var pollJob: Job? = null
@@ -199,7 +275,7 @@ class CarSession(private val context: Context, val db: SignalDb) {
                 }
             }
         }
-        out.distinctBy { it.code + it.ecu }
+        out.distinctBy { it.code + it.ecu }.also { _codes.value = it }
     }
 
     // ---------------- Explorer (read only) ----------------

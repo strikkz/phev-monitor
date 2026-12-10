@@ -133,7 +133,7 @@ object Units {
             "kilowatts" -> n(2) + " кВт"
             "watts" -> n(0) + " Вт"
             "amps" -> n(1) + " А"
-            "megaohms" -> n(1) + " МОм"
+            "megaohms" -> n(1) + " мОм"
             "rpm" -> n(0) + " об/мин"
             "kilometersPerHour" -> n(0) + " км/ч"
             "kilometers" -> n(0) + " км"

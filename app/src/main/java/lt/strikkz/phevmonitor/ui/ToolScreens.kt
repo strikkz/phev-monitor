@@ -49,6 +49,7 @@ import java.io.File
 fun MoreScreen(open: (Page) -> Unit) {
     val entries = listOf(
         Page.Connect to "Адаптер OBD2: Bluetooth, BLE или Wi‑Fi",
+        Page.Codes to "Чтение кодов неисправностей из всех блоков",
         Page.AllParams to "Все ~300 параметров по группам",
         Page.Log to "Запись выбранных параметров в CSV",
         Page.Explorer to "Опрос блока по всем адресам чтения — для поиска новых данных",

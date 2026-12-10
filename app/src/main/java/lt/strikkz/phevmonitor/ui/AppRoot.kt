@@ -39,23 +39,23 @@ import lt.strikkz.phevmonitor.data.CarSession
 import lt.strikkz.phevmonitor.data.LinkState
 
 enum class MainTab(val title: String, val icon: Int) {
+    Report("Отчёт", R.drawable.ic_report),
     Battery("Батарея", R.drawable.ic_battery),
     Cells("Ячейки", R.drawable.ic_cells),
     Systems("Системы", R.drawable.ic_car),
-    Codes("Ошибки", R.drawable.ic_warning),
     More("Ещё", R.drawable.ic_more),
 }
 
 /** Screens reachable from "Ещё" and the connection chip. */
 enum class Page(val title: String) {
-    None(""), Connect("Подключение"), AllParams("Все параметры"), Log("Запись поездки"),
+    None(""), Connect("Подключение"), Codes("Коды ошибок"), AllParams("Все параметры"), Log("Запись поездки"),
     Explorer("Исследование блоков"), Console("Консоль"), Settings("Настройки"), About("О приложении"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppRoot(session: CarSession, prefs: Prefs, onKeepScreenOn: (Boolean) -> Unit) {
-    var tab by rememberSaveable { mutableStateOf(MainTab.Battery) }
+    var tab by rememberSaveable { mutableStateOf(MainTab.Report) }
     var page by rememberSaveable { mutableStateOf(Page.None) }
     val state by session.state.collectAsState()
 
@@ -106,6 +106,7 @@ fun AppRoot(session: CarSession, prefs: Prefs, onKeepScreenOn: (Boolean) -> Unit
         ) {
             when (page) {
                 Page.Connect -> ConnectScreen(session, prefs, onConnected = { page = Page.None })
+                Page.Codes -> CodesScreen(session)
                 Page.AllParams -> AllParamsScreen(session)
                 Page.Log -> LogScreen(session)
                 Page.Explorer -> ExplorerScreen(session)
@@ -113,10 +114,10 @@ fun AppRoot(session: CarSession, prefs: Prefs, onKeepScreenOn: (Boolean) -> Unit
                 Page.Settings -> SettingsScreen(prefs, onKeepScreenOn)
                 Page.About -> AboutScreen()
                 Page.None -> when (tab) {
+                    MainTab.Report -> ReportScreen(session, prefs)
                     MainTab.Battery -> BatteryScreen(session, prefs)
                     MainTab.Cells -> CellsScreen(session)
                     MainTab.Systems -> SystemsScreen(session)
-                    MainTab.Codes -> CodesScreen(session)
                     MainTab.More -> MoreScreen { page = it }
                 }
             }
